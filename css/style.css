@@ -443,7 +443,7 @@ img {
   opacity: 1;
   transform: translateY(0);
 }
-@media (max-width: 767px) {
+@media all { /* เดิม (max-width: 767px) — ใช้ทุกจอ: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   #dinoFab {
     right: 14px;
     bottom: 84px;
@@ -898,7 +898,7 @@ section {
   column-gap: 12px;
   margin: 0 !important;
 }
-@media (min-width: 640px) {
+@media not all { /* เดิม (min-width: 640px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   #mgrid {
     column-count: 3;
     column-gap: 14px;
@@ -1426,7 +1426,7 @@ footer {
 }
 
 /* ===================== RESPONSIVE ===================== */
-@media (max-width: 991px) {
+@media all { /* เดิม (max-width: 991px) — ใช้ทุกจอ: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .hcircle {
     width: 320px;
     height: 320px;
@@ -1437,7 +1437,7 @@ footer {
   }
 }
 
-@media (max-width: 767px) {
+@media all { /* เดิม (max-width: 767px) — ใช้ทุกจอ: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   section {
     padding: 55px 0;
   }
@@ -1465,7 +1465,7 @@ footer {
     left: 0;
   }
 }
-@media (max-width: 480px) {
+@media all { /* เดิม (max-width: 480px) — ใช้ทุกจอ: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .hcircle {
     width: 220px;
     height: 220px;
@@ -1604,7 +1604,7 @@ body.appshell {
 /* จอเดสก์ท็อปจริง (≥1024px) — ขยายคอลัมน์เนื้อหาให้กว้างขึ้นแทนที่จะเป็นมือถือแคบ ๆ ลอยกลางจอเฉย ๆ
    กว้างพอให้การ์ดร้าน/โพสต์ดูสมสัดส่วนกับพื้นที่หน้าจอมากขึ้น แต่ยังเป็นคอลัมน์เดียว ไม่ทำเลย์เอาต์
    หลายคอลัมน์ใหม่ทั้งหมด (ความเสี่ยงต่ำกว่า ปลอดภัยกว่าสำหรับทุกหน้าที่มีอยู่) */
-@media (min-width: 1024px) {
+@media not all { /* เดิม (min-width: 1024px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   body.appshell {
     max-width: 640px;
   }
@@ -3680,7 +3680,7 @@ body.appshell {
   margin-right: 4px;
 }
 
-@media (max-width: 480px) {
+@media all { /* เดิม (max-width: 480px) — ใช้ทุกจอ: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .obgrid {
     gap: 10px;
   }
@@ -3800,4 +3800,15 @@ button::after,
   width: max(100%, 44px);
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
+}
+
+/* หน้าต้อนรับ (index.html): อยู่ในกรอบกว้างเท่ามือถือเหมือนทุกหน้า (ไม่มีแถบล่าง จึงไม่ใช้ body.appshell ที่เว้นที่ด้านล่าง 110px) */
+body.welcomepage {
+  max-width: 480px;
+  margin: 0 auto;
+}
+@media (min-width: 481px) {
+  body.welcomepage {
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.12);
+  }
 }

@@ -84,7 +84,7 @@ function renderTrendCatStrip() {
         chip.className = 'trendcatchip' + (currentTrendCat === กลุ่ม.key ? ' active' : '');
         chip.setAttribute('data-cat', กลุ่ม.key);
         chip.setAttribute('aria-pressed', currentTrendCat === กลุ่ม.key ? 'true' : 'false');
-        chip.innerHTML = '<span class="trendcaticon" aria-hidden="true">' + กลุ่ม.emoji + '</span><span>' + catGroupLabel(กลุ่ม.key) + '</span><i class="fas fa-xmark trendcatx" aria-hidden="true"></i>';
+        chip.innerHTML = '<span class="trendcaticon" aria-hidden="true">' + (กลุ่ม.icon ? '<i class="fas ' + กลุ่ม.icon + '"></i>' : กลุ่ม.emoji) + '</span><span>' + catGroupLabel(กลุ่ม.key) + '</span><i class="fas fa-xmark trendcatx" aria-hidden="true"></i>';
         paintTrendChipLabel(chip, กลุ่ม.key);
         strip.appendChild(chip);
     });

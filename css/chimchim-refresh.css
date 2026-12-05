@@ -390,7 +390,7 @@ body.appshell,
   box-shadow: 0 2px 6px rgba(28, 16, 56, 0.06), 0 18px 40px -12px rgba(60, 30, 120, 0.28);
   align-items: center;
 }
-@media (min-width: 1024px) {
+@media not all { /* เดิม (min-width: 1024px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .appnav {
     max-width: 616px;
   }
@@ -2398,7 +2398,7 @@ body.appshell,
 .fsheet.open .fsheet-box {
   transform: none;
 }
-@media (min-width: 640px) {
+@media not all { /* เดิม (min-width: 640px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .fsheet {
     align-items: center;
   }
@@ -2874,7 +2874,7 @@ body.appshell,
   margin: -6px 0 12px;
 }
 .postimgbusy[hidden] { display: none; }
-@media (min-width: 640px) {
+@media not all { /* เดิม (min-width: 640px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .postimglist { grid-template-columns: repeat(5, 1fr); }
 }
 
@@ -3214,7 +3214,7 @@ a.ppreview-who:focus-visible { outline: 2px solid var(--rf-brand); outline-offse
   gap: 4px;
 }
 .profgrid:empty { display: none; }
-@media (min-width: 900px) {
+@media not all { /* เดิม (min-width: 900px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .profgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .profgrid-full { grid-column: 1 / -1; }
@@ -6674,4 +6674,11 @@ body:not(.is-createshop) #shopGuestCard {
 /* ธีมมืด: ไอคอนหมุดในแถบขอตำแหน่งเป็นสีขาวบนพื้นสว่าง (มองไม่เห็น) → ใช้สีพื้นหลังเข้มตามคู่สีของแอป */
 [data-theme="dark"] .locationprompticon {
   color: var(--rf-bg);
+}
+
+/* ชิปหมวดอาหารหน้าแรก: ไอคอน Font Awesome แทนอิโมจิ — สีม่วงแบรนด์ในวงกลมเสมอ (ชิปที่เลือกอยู่ตัวหนังสือสีอ่อน แต่วงกลมยังขาว) */
+.trendcatchip .trendcaticon i {
+  color: var(--rf-brand);
+  font-size: 1rem;
+  line-height: 1;
 }

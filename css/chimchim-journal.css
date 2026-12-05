@@ -484,7 +484,7 @@ body.journal ::selection {
 }
 
 /* แท็บเล็ต: บันทึกเป็นแนวนอน (รูปซ้าย ข้อความขวา) */
-@media (min-width: 560px) {
+@media not all { /* เดิม (min-width: 560px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .jentry:not(.no-photo) {
     display: grid;
     grid-template-columns: 200px 1fr;
@@ -496,7 +496,7 @@ body.journal ::selection {
   }
 }
 /* Desktop: ปฏิทินซ้าย (ติดอยู่ระหว่างเลื่อน) รายการขวา */
-@media (min-width: 900px) {
+@media not all { /* เดิม (min-width: 900px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .jlayout {
     display: grid;
     grid-template-columns: 380px 1fr;
@@ -578,7 +578,7 @@ body.journal ::selection {
   margin-right: auto;
 }
 /* มือถือ: ขึ้นจากด้านล่างแบบ bottom sheet ปุ่มบันทึกอยู่ในระยะนิ้วโป้ง */
-@media (max-width: 599px) {
+@media all { /* เดิม (max-width: 599px) — ใช้ทุกจอ: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .jsheet {
     width: 100%;
     margin: auto 0 0;
@@ -985,7 +985,7 @@ body.journal ::selection {
 .journal .jcard {
   padding: 16px;
 }
-@media (min-width: 900px) {
+@media not all { /* เดิม (min-width: 900px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   body.appshell.diarypage {
     max-width: 960px;
   }
@@ -1084,7 +1084,7 @@ body.journal ::selection {
   padding: 0;
   list-style: none;
 }
-@media (min-width: 600px) {
+@media not all { /* เดิม (min-width: 600px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .jlatest {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1509,7 +1509,7 @@ a.jslot:hover .jslot-noimg {
   list-style: none;
 }
 .ppu-grid[hidden] { display: none; }
-@media (min-width: 560px) {
+@media not all { /* เดิม (min-width: 560px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .ppu-grid { grid-template-columns: 1fr 1fr; }
 }
 .ppu-entry {
@@ -2397,7 +2397,7 @@ a.ppu-review-who:hover .ppu-review-name { text-decoration: underline; text-under
 @media (max-width: 339px) {
   .ppu:not(.is-shop) .ppu-grid { grid-template-columns: 1fr; }
 }
-@media (min-width: 560px) {
+@media not all { /* เดิม (min-width: 560px) — ปิดไว้: ทุกหน้าใช้ขนาดมือถือบนทุกจอ */
   .ppu:not(.is-shop) .ppu-grid { grid-template-columns: repeat(3, 1fr); }
 }
 

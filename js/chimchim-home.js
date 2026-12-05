@@ -48,8 +48,9 @@ var CHIMCHIM_LOCATION_PROMPT_DISMISSED_KEY = "chimchim_location_prompt_dismissed
 			if (typeof renderRecommendedRow === "function") renderRecommendedRow();
 			if (typeof renderMatchHero === "function") renderMatchHero();
 		}).catch(function() {
-			dismiss();
-			if (typeof showToast === "function") showToast(t("settings.locationError"));
+			// ไม่ซ่อนแถบถาวร — บอกวิธีแก้ตรงนั้น แล้วกด "อนุญาต" ซ้ำได้หลังเปิดสิทธิ์ในเบราว์เซอร์
+			var err = document.getElementById("locationPromptErr");
+			if (err) { err.textContent = t("home.locationPromptErr"); err.hidden = false; }
 		}).finally(function() {
 			btn.disabled = false;
 			btn.innerHTML = originalHtml;
@@ -83,7 +84,8 @@ function renderTrendCatStrip() {
         chip.className = 'trendcatchip' + (currentTrendCat === กลุ่ม.key ? ' active' : '');
         chip.setAttribute('data-cat', กลุ่ม.key);
         chip.setAttribute('aria-pressed', currentTrendCat === กลุ่ม.key ? 'true' : 'false');
-        chip.innerHTML = '<span class="trendcaticon" aria-hidden="true">' + กลุ่ม.emoji + '</span><span>' + catGroupLabel(กลุ่ม.key) + '</span>';
+        chip.innerHTML = '<span class="trendcaticon" aria-hidden="true">' + กลุ่ม.emoji + '</span><span>' + catGroupLabel(กลุ่ม.key) + '</span><i class="fas fa-xmark trendcatx" aria-hidden="true"></i>';
+        paintTrendChipLabel(chip, กลุ่ม.key);
         strip.appendChild(chip);
     });
 
@@ -96,6 +98,7 @@ function renderTrendCatStrip() {
                 var on = c.getAttribute('data-cat') === currentTrendCat;
                 c.classList.toggle('active', on);
                 c.setAttribute('aria-pressed', on ? 'true' : 'false');
+                paintTrendChipLabel(c, c.getAttribute('data-cat'));
             });
             updateRandomCtaLink();
             renderMatchHero();
@@ -106,6 +109,12 @@ function renderTrendCatStrip() {
             }
         });
     });
+}
+
+// ชิปที่เลือกอยู่: โปรแกรมอ่านจอบอกว่าแตะเพื่อเลิกกรอง (ไม่มีปุ่ม "ทั้งหมด" — แตะชิปเดิม/× = กลับไปดูทุกหมวด)
+function paintTrendChipLabel(chip, key) {
+    if (currentTrendCat === key) chip.setAttribute('aria-label', t('home.catClear').replace('{cat}', catGroupLabel(key)));
+    else chip.removeAttribute('aria-label');
 }
 
 // currentTrendCat ตอนนี้เก็บ "กลุ่ม" (เช่น "นานาชาติ") ไม่ใช่หมวดย่อยเป๊ะ ๆ แล้ว
@@ -151,7 +160,8 @@ function updateHeroBadges() {
     if (!item) return;
     // % โชว์เฉพาะตอนมี Food DNA ของผู้ใช้จริง ไม่งั้นป้ายเดียวกันกลายเป็นปุ่มชวนทำ Food DNA แทน
     document.getElementById('mhMatchBadge').hidden = !foodDNAPersonal;
-    document.getElementById('mhDnaCta').hidden = foodDNAPersonal;
+    // ป้ายชวนทำ Food DNA บนภาพไม่ใช้แล้ว (ย้ายไปเป็นปุ่มใต้หัวข้อ #recDnaBtn)
+    document.getElementById('mhDnaCta').hidden = true;
     document.getElementById('mhMatchVal').textContent = matchHeadline(item.m);
     // บรรทัดใหญ่ = ชื่อร้าน · บรรทัดเล็ก = เมนู + ราคา
     document.getElementById('mhDish').textContent = item.r.ร้าน;
@@ -190,6 +200,7 @@ function renderMatchHero() {
         function(item) { return item.r.รูป; }
     );
     mhState.ranked = หมุนเวียนตามวันนี้(mhDeduped, function(item) { return 'hero-' + item.r.id; }, MH_MAX_SLIDES);
+    renderNearList(mhDeduped);
     if (!mhState.ranked.length) {
         wrap.hidden = true;
         return;
@@ -272,6 +283,44 @@ function renderMatchHero() {
     }
     wrap.hidden = false;
 }
+/* รายการร้านใกล้ (แถวสั้น): ร้านที่ยังไม่อยู่ในภาพเด่น สูงสุด 4 ร้าน — เทียบชื่อ/เมนู/ราคา/ระยะได้ในจอเดียว
+   ร้านน้อยจนทุกร้านอยู่ในภาพเด่นแล้ว = ไม่โชว์รายการ (ไม่ซ้ำ) · มีร้านเกินที่โชว์ = ลิงก์ "ดูร้านทั้งหมดในพื้นที่" */
+var NEAR_LIST_MAX = 4;
+// ซ่อนรายการนี้ไว้ก่อนตามที่เจ้าของขอ (2026-12-04) — อยากเปิดกลับ เปลี่ยนเป็น true
+var SHOW_NEAR_LIST = false;
+function renderNearList(pool) {
+    var list = document.getElementById('nearList');
+    var all = document.getElementById('nearAll');
+    if (!list) return;
+    if (!SHOW_NEAR_LIST) { list.hidden = true; list.innerHTML = ''; if (all) all.hidden = true; return; }
+    var inHero = {};
+    mhState.ranked.forEach(function(item) { inHero[item.r.id] = true; });
+    var rest = pool.filter(function(item) { return !inHero[item.r.id]; });
+    var rows = rest.slice(0, NEAR_LIST_MAX);
+    list.innerHTML = '';
+    rows.forEach(function(item) {
+        var r = item.r;
+        var dist = ข้อมูลระยะทาง(r);
+        var li = document.createElement('li');
+        li.innerHTML =
+            '<a class="nearrow">' +
+                '<img class="nearrow-img" alt="" loading="lazy" decoding="async" width="56" height="56"/>' +
+                '<span class="nearrow-text"><b></b><span class="nearrow-menu"></span></span>' +
+                '<span class="nearrow-meta"><b class="nearrow-price"></b><span class="nearrow-dist"></span></span>' +
+            '</a>';
+        var a = li.querySelector('a');
+        a.href = 'restaurant.html?id=' + encodeURIComponent(r.id);
+        li.querySelector('img').src = safeImgSrc(r.รูป);
+        li.querySelector('.nearrow-text b').textContent = r.ร้าน;
+        li.querySelector('.nearrow-menu').textContent = r.เมนู;
+        li.querySelector('.nearrow-price').textContent = '฿' + r.ราคาต่ำ + '–' + r.ราคาสูง;
+        li.querySelector('.nearrow-dist').textContent = distanceText(dist.meters) + ' · ' + ป้ายที่มาระยะทาง(dist);
+        a.setAttribute('aria-label', r.ร้าน + ' · ' + r.เมนู + ' · ฿' + r.ราคาต่ำ + '–' + r.ราคาสูง + ' · ' + distanceText(dist.meters) + ' ' + ป้ายที่มาระยะทาง(dist));
+        list.appendChild(li);
+    });
+    list.hidden = !rows.length;
+    if (all) all.hidden = rest.length <= NEAR_LIST_MAX;
+}
 function mhGoTo(idx) {
     var slidesEl = document.getElementById('mhSlides');
     var n = mhState.ranked.length;
@@ -290,10 +339,36 @@ function renderRecommendedRow() {
     var recTitle = document.getElementById('recTitle');
     var recSub = document.getElementById('recSub');
     if (recTitle && recSub) {
-        recTitle.setAttribute('data-i18n', foodDNAPersonal ? 'home.recommendedTitle' : 'home.recommendedTitleGuest');
+        // หัวข้อบอกพื้นที่จริง: เลือกมหาลัยไว้ = "ใกล้ ม.กรุงเทพ ตอนนี้" · แชร์ตำแหน่งแล้ว = "ใกล้คุณตอนนี้" · ไม่งั้น = ร้านใกล้มหาวิทยาลัย
+        var area = typeof getSelectedArea === 'function' ? getSelectedArea() : '';
+        recTitle.removeAttribute('data-i18n');
+        recTitle.textContent = area ? t('home.nearTitleArea').replace('{area}', areaShortName(area))
+            : (typeof getUserLocation === 'function' && getUserLocation()) ? t('home.nearTitleYou') : t('home.nearTitleAll');
         recSub.setAttribute('data-i18n', foodDNAPersonal ? 'home.recommendedSub' : 'home.recommendedSubGuest');
-        recTitle.textContent = t(recTitle.getAttribute('data-i18n'));
         recSub.textContent = t(recSub.getAttribute('data-i18n'));
+        // กรองหมวดอยู่ = บอกในหัวข้อ (เดิมมีแค่ชิปที่เปลี่ยนสี ทั้งหน้าเปลี่ยนแต่ไม่มีอะไรบอก)
+        var catEl = document.getElementById('recCat');
+        if (catEl) {
+            catEl.hidden = currentTrendCat === 'all';
+            catEl.textContent = currentTrendCat === 'all' ? '' : ' · ' + catGroupLabel(currentTrendCat);
+        }
+    }
+    var dnaBtn = document.getElementById('recDnaBtn');
+    if (dnaBtn) {
+        dnaBtn.hidden = !!foodDNAPersonal;
+        var dnaLbl = dnaBtn.querySelector('span');
+        if (dnaLbl) {
+            dnaLbl.setAttribute('data-i18n', getSession() ? 'home.dnaCtaSub' : 'home.dnaCtaGuest');
+            dnaLbl.textContent = t(dnaLbl.getAttribute('data-i18n'));
+        }
+        if (!dnaBtn.dataset.bound) {
+            dnaBtn.dataset.bound = '1';
+            dnaBtn.addEventListener('click', function() {
+                // ยังไม่ล็อกอิน → สมัครก่อน (สมัครเสร็จระบบพาไปทำแบบทดสอบเอง) ล็อกอินแล้ว → ไปทำแบบทดสอบเลย
+                if (!getSession() && typeof openAuthPop === 'function') openAuthPop('register');
+                else window.location.href = 'profile-setup.html';
+            });
+        }
     }
     var emptyEl = document.getElementById('trendCatEmptyRec');
     if (!emptyEl) return;
@@ -301,6 +376,14 @@ function renderRecommendedRow() {
     emptyEl.textContent = emptyEl.hidden ? '' : t(currentTrendCat === 'all' ? 'home.recNoResultsAll' : 'home.recNoResultsCat');
 }
 renderRecommendedRow();
+
+// คำอธิบายฟีด: ยังไม่ล็อกอิน = ยังไม่ได้ติดตามใคร → ไม่บอกว่า "จากคนที่คุณติดตาม"
+(function paintFeedSub() {
+    var el = document.getElementById('homeFeedSub');
+    if (!el) return;
+    el.setAttribute('data-i18n', getSession() ? 'home.feedSub' : 'home.feedSubGuest');
+    el.textContent = t(el.getAttribute('data-i18n'));
+})();
 
 /* -----------------------------------------------------
    ค้นหาแบบใช้งานได้จริง — ค้นหาข้าม 4 ประเภท: เมนูอาหาร / ร้านอาหาร / คน / สถานที่

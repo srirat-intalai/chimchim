@@ -154,9 +154,11 @@ function filterSummaryText() {
 }
 
 // ไข่ตามหมวดหมู่ที่เลือก (หมวดล่าสุดที่กด) — ภาพไข่จากแบบที่เจ้าของแอปส่งมา ตัดพื้นหลังแล้ววางให้ตรงกรอบไข่เดิม
-// img/egg/<key>.webp: ซุป · ญี่ปุ่น · เผ็ด (ไทย/อีสาน) · ก๋วยเตี๋ยว · Fast Food
-// หมวดที่ยังไม่มีแบบ / ไม่เลือกหมวด = ไข่ม่วงเดิมของแอป · เปลี่ยนตอนไข่ยังไม่แตก ไข่ดุ๊กดิ๊กหนึ่งทีให้รู้ว่าเปลี่ยนแล้ว
-var EGG_THEME_KEYS = ["soup", "japanese", "thaiisan", "noodle", "fastfood"];
+// img/egg/<key>.webp: ซุป · ญี่ปุ่น · เผ็ด (ไทย/อีสาน) · ก๋วยเตี๋ยว · Fast Food · ตามสั่ง · เกาหลี
+// หมวดที่ยังไม่มีแบบ (ของหวาน · เครื่องดื่ม · สุขภาพ) / ไม่เลือกหมวด = ไข่ม่วงเดิมของแอป
+//   (มีภาพแล้ว = วางไฟล์ img/egg/<key>.webp แล้วเติม key ที่นี่ · เอฟเฟกต์ตอนแตะของ 3 หมวดนี้มีรอไว้ใน chimchim-egg-fx.js แล้ว)
+// เปลี่ยนตอนไข่ยังไม่แตก ไข่ดุ๊กดิ๊กหนึ่งทีให้รู้ว่าเปลี่ยนแล้ว
+var EGG_THEME_KEYS = ["soup", "japanese", "thaiisan", "noodle", "fastfood", "tamsang", "korean"];
 function paintEggTheme() {
 	var stage = document.getElementById("eggStage");
 	if (!stage) return;
@@ -223,6 +225,8 @@ function renderRouletteFilters() {
 	if (catHint) catHint.textContent = rFilters.cats.length
 		? t("roulette.catPicked").replace("{n}", ร้านที่ผ่านเงื่อนไข({ cats: rFilters.cats, budget: 0, dist: 0 }, null).length)
 		: t("roulette.catNone");
+	// มีหมวดที่กดไม่ได้ (ยังไม่มีร้านในพื้นที่) — บอกเหตุผลตรง ๆ ใต้ชิป ไม่ปล่อยให้งงว่าทำไมกดไม่ติด
+	if (catHint && catBox && catBox.querySelector(".rfcat:disabled")) catHint.textContent += " · " + t("roulette.catZeroHint");
 	chips("rfBudget", RF_BUDGETS, rFilters.budget, budgetLabel, function(v) { setRouletteFilter("budget", v); });
 	chips("rfDist", RF_DISTANCES, rFilters.dist, distLabel, function(v) { setRouletteFilter("dist", v); });
 
@@ -1002,7 +1006,25 @@ rPromptForm.addEventListener("submit", function(e) {
 	var btnText = document.getElementById("rPromptBtnText");
 	btnText.textContent = t("roulette.promptReading");
 	showPromptMsg("");
+	// รอนาน (เซิร์ฟเวอร์ AI แผนฟรีหลับอยู่ ตื่นครั้งแรกใช้ได้ถึง ~30 วิ) — เกิน 3.5 วิ บอกตรง ๆ ว่ากำลังปลุก
+	// และให้ไข่ดุ๊กดิ๊กเป็นพัก ๆ ระหว่างรอ ผู้ใช้จะไม่คิดว่าแอปค้าง
+	var slowTimer = setTimeout(function() {
+		btnText.textContent = t("roulette.promptWaking");
+		showPromptMsg(t("roulette.promptWakingNote"));
+	}, 3500);
+	var waitWiggle = setInterval(function() {
+		var eb = document.getElementById("eggBtn");
+		var stg = document.getElementById("eggStage");
+		if (!eb || (stg && stg.getAttribute("data-state") !== "idle")) return;
+		if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		eb.classList.remove("is-wiggle");
+		void eb.offsetWidth;
+		eb.classList.add("is-wiggle");
+	}, 1800);
 	sbPromptFilters(text, promptReq.id, promptVocab()).then(function(res) {
+		clearTimeout(slowTimer);
+		clearInterval(waitWiggle);
+		showPromptMsg(""); // ล้างข้อความ "กำลังปลุกเซิร์ฟเวอร์" (ผลจริงจะตั้งข้อความใหม่ด้านล่าง) · ป้ายปุ่มกลับเป็นปกติใน renderPromptCost()
 		promptBusy = false;
 		rPromptBtn.disabled = false;
 		rPromptBtn.removeAttribute("aria-busy");

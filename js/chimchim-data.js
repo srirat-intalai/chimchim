@@ -684,6 +684,12 @@ var วงล้อหมวดอาหาร = [
 // ดูโปรไฟล์เต็มได้ที่ public-profile.html?u=bu-<id> ส่วนที่เหลือในฟีดเป็นโพสต์จริงจากผู้ใช้ (getAllPosts)
 // ทุกคนโพสต์เพิ่มเองได้ ไม่ต้องเป็นร้านในลิสต์นี้เท่านั้น — นี่แค่ตัวตั้งต้นให้ฟีดไม่ว่างเปล่าตอนเปิดแอปครั้งแรก
 // -----------------------------------------------------
+// โพสต์ตั้งต้นของ 11 ร้านด้านล่างทีม ChimChim ทำขึ้นเป็นตัวอย่าง ร้านไม่ได้โพสต์/เขียนเอง
+// เดิมมีแคปชันที่เขียนแทนร้าน (เช่น "การันตีความอร่อย") ซึ่งเป็นคำที่ร้านไม่ได้พูดจริง → ลบออกทั้งหมด
+// ทุกโพสต์ใช้ข้อความเดียวกันนี้แทน บอกตรง ๆ ว่าเป็นโพสต์ตัวอย่าง (ขึ้นทุกที่ที่โพสต์โผล่: ฟีด หน้าร้าน โปรไฟล์ร้าน)
+// ร้านมาโพสต์เองในแอปเมื่อไร ค่อยเอาโพสต์ตัวอย่างของร้านนั้นออก
+var SEED_POST_NOTE = typeof t === "function" ? t("seed.postNote") : "โพสต์ตัวอย่างโดยทีม ChimChim (ร้านไม่ได้โพสต์เอง)";
+
 var เพจร้านBU = [
 	{
 		id: "yammamuang",
@@ -693,8 +699,8 @@ var เพจร้านBU = [
 		bio: "ยำมะม่วง+ยำทะเลรสแซ่บ ซอยรังสิตภิรมย์ เผ็ดจี๊ดถึงใจคนรักยำ",
 		menuId: 101,
 		posts: [
-			{ images: ["img/bu/yammamuang/yammamuang-crab-dong.jpg", "img/bu/yammamuang/yammamuang-storefront.jpg", "img/bu/yammamuang/yammamuang-sushi-roll.jpg", "img/bu/yammamuang/yammamuang-yum-crab.jpg"], caption: "ยำทะเลรวมจานเด็ดร้านเรา เปรี้ยวเผ็ดแซ่บจนต้องกลับมาสั่งซ้ำ 🦑🌶️", daysAgo: 0 },
-			{ images: ["img/bu/yammamuang/yammamuang-yum-mango-02.jpg", "img/bu/yammamuang/yammamuang-yum-mixed.jpg", "img/bu/yammamuang/yammamuang-yum-seafood.jpg"], caption: "วันนี้ทะเลสดมาใหม่ทั้งร้าน แวะมายำกันได้ตั้งแต่เที่ยงเลยจ้า", daysAgo: 1 },
+			{ images: ["img/bu/yammamuang/yammamuang-crab-dong.jpg", "img/bu/yammamuang/yammamuang-storefront.jpg", "img/bu/yammamuang/yammamuang-sushi-roll.jpg", "img/bu/yammamuang/yammamuang-yum-crab.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/yammamuang/yammamuang-yum-mango-02.jpg", "img/bu/yammamuang/yammamuang-yum-mixed.jpg", "img/bu/yammamuang/yammamuang-yum-seafood.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
 		]
 	},
 	{
@@ -705,12 +711,12 @@ var เพจร้านBU = [
 		bio: "ร้านอาหารสไตล์ญี่ปุ่น-ตะวันตก ใกล้ ม.กรุงเทพ รังสิต มีทั้งคัตสึ สเต็ก ปลาแซลมอน เสิร์ฟพร้อมซุปมิโซะ",
 		menuId: 102,
 		posts: [
-			{ images: ["img/bu/momkitchen/momkitchen-chicken-set.jpg", "img/bu/momkitchen/momkitchen-fish-rice-set.jpg", "img/bu/momkitchen/momkitchen-grilled-fish.jpg", "img/bu/momkitchen/momkitchen-katsu-set-02.webp"], caption: "หมูทอดคัตสึกรอบนอกนุ่มใน เสิร์ฟพร้อมซุปมิโซะร้อน ๆ จานโปรดของลูกค้าประจำ 🍱", daysAgo: 0 },
-			{ images: ["img/bu/momkitchen/momkitchen-katsu-set-03.jpg", "img/bu/momkitchen/momkitchen-katsu-set-04.jpg", "img/bu/momkitchen/momkitchen-katsu-waffle.jpg", "img/bu/momkitchen/momkitchen-menu-board.jpg"], caption: "สเต็กย่างสไตล์ร้านเรา เนื้อนุ่มซอสเข้มข้น เสิร์ฟพร้อมเฟรนช์ฟรายส์ อร่อยจนต้องกลับมาอีก", daysAgo: 1 },
-			{ images: ["img/bu/momkitchen/momkitchen-pasta-bacon-egg.webp", "img/bu/momkitchen/momkitchen-porkchop-set.jpg", "img/bu/momkitchen/momkitchen-ribs-set.jpg", "img/bu/momkitchen/momkitchen-salmon-salad.webp"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 2 },
-			{ images: ["img/bu/momkitchen/momkitchen-salmon-set.jpg", "img/bu/momkitchen/momkitchen-seafood-pasta-01.jpg", "img/bu/momkitchen/momkitchen-seafood-pasta-02.webp", "img/bu/momkitchen/momkitchen-seafood-salad.jpg"], caption: "เมนูเด็ดอีกจานที่อยากให้ลอง รับรองไม่ผิดหวัง 😋", daysAgo: 3 },
-			{ images: ["img/bu/momkitchen/momkitchen-shrimp-set.jpg", "img/bu/momkitchen/momkitchen-steak-set-01.jpg", "img/bu/momkitchen/momkitchen-steak-set-02.jpg", "img/bu/momkitchen/momkitchen-steak-set-03.jpg"], caption: "ลูกค้าประจำสั่งซ้ำทุกครั้งที่มา ลองแล้วจะรู้ว่าทำไม", daysAgo: 4 },
-			{ images: ["img/bu/momkitchen/momkitchen-storefront.webp"], caption: "วันนี้วัตถุดิบสดใหม่เข้าร้านทุกเช้า การันตีความอร่อย", daysAgo: 5 },
+			{ images: ["img/bu/momkitchen/momkitchen-chicken-set.jpg", "img/bu/momkitchen/momkitchen-fish-rice-set.jpg", "img/bu/momkitchen/momkitchen-grilled-fish.jpg", "img/bu/momkitchen/momkitchen-katsu-set-02.webp"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/momkitchen/momkitchen-katsu-set-03.jpg", "img/bu/momkitchen/momkitchen-katsu-set-04.jpg", "img/bu/momkitchen/momkitchen-katsu-waffle.jpg", "img/bu/momkitchen/momkitchen-menu-board.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
+			{ images: ["img/bu/momkitchen/momkitchen-pasta-bacon-egg.webp", "img/bu/momkitchen/momkitchen-porkchop-set.jpg", "img/bu/momkitchen/momkitchen-ribs-set.jpg", "img/bu/momkitchen/momkitchen-salmon-salad.webp"], caption: SEED_POST_NOTE, daysAgo: 2 },
+			{ images: ["img/bu/momkitchen/momkitchen-salmon-set.jpg", "img/bu/momkitchen/momkitchen-seafood-pasta-01.jpg", "img/bu/momkitchen/momkitchen-seafood-pasta-02.webp", "img/bu/momkitchen/momkitchen-seafood-salad.jpg"], caption: SEED_POST_NOTE, daysAgo: 3 },
+			{ images: ["img/bu/momkitchen/momkitchen-shrimp-set.jpg", "img/bu/momkitchen/momkitchen-steak-set-01.jpg", "img/bu/momkitchen/momkitchen-steak-set-02.jpg", "img/bu/momkitchen/momkitchen-steak-set-03.jpg"], caption: SEED_POST_NOTE, daysAgo: 4 },
+			{ images: ["img/bu/momkitchen/momkitchen-storefront.webp"], caption: SEED_POST_NOTE, daysAgo: 5 },
 		]
 	},
 	{
@@ -721,10 +727,10 @@ var เพจร้านBU = [
 		bio: "ก๋วยเตี๋ยวสูตรบ้านแม่ รังสิตภิรมย์ น้ำซุปต้มเองสดใหม่ทุกวัน",
 		menuId: 103,
 		posts: [
-			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-01.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-chicken-rice.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-hotpot-set.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-logo.jpeg"], caption: "ก๋วยเตี๋ยวหมูน้ำตกชามเด็ด น้ำซุปเข้มข้นสูตรบ้านแม่แท้ ๆ 🍜", daysAgo: 0 },
-			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-menu-board.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-minced-pork-rice.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-02.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-03.webp"], caption: "อากาศแบบนี้ต้องก๋วยเตี๋ยวร้อน ๆ สักชาม แวะมาชิมกันได้เลยจ้า", daysAgo: 1 },
-			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-04.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-05.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-pork-rice-01.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-pork-rice-02.webp"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 2 },
-			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-pork-rice-03.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-storefront.webp"], caption: "เมนูเด็ดอีกจานที่อยากให้ลอง รับรองไม่ผิดหวัง 😋", daysAgo: 3 },
+			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-01.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-chicken-rice.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-hotpot-set.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-logo.jpeg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-menu-board.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-minced-pork-rice.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-02.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-03.webp"], caption: SEED_POST_NOTE, daysAgo: 1 },
+			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-04.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-noodle-soup-05.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-pork-rice-01.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-pork-rice-02.webp"], caption: SEED_POST_NOTE, daysAgo: 2 },
+			{ images: ["img/bu/kinteaw-banmae/kinteaw-banmae-pork-rice-03.webp", "img/bu/kinteaw-banmae/kinteaw-banmae-storefront.webp"], caption: SEED_POST_NOTE, daysAgo: 3 },
 		]
 	},
 	{
@@ -735,8 +741,8 @@ var เพจร้านBU = [
 		bio: "ก๋วยเตี๋ยวเรือรสจัดจ้าน น้ำซุปข้นเข้มข้น สั่งกี่ชามก็ไม่เบื่อ",
 		menuId: 104,
 		posts: [
-			{ images: ["img/bu/boat-noodle/boat-noodle-boat-noodle-01.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-02.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-03.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-egg.jpg"], caption: "ก๋วยเตี๋ยวเรือน้ำข้นสูตรเข้มข้น ยกซดกันแบบไม่ยั้งเลยวันนี้ 🍲", daysAgo: 0 },
-			{ images: ["img/bu/boat-noodle/boat-noodle-boat-noodle-tray-01.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-tray-02.jpg", "img/bu/boat-noodle/boat-noodle-logo.jpg"], caption: "สั่ง 10 ชามยังไม่พอ รสชาติเข้มข้นจัดจ้านแบบนี้ต้องมาลอง", daysAgo: 1 },
+			{ images: ["img/bu/boat-noodle/boat-noodle-boat-noodle-01.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-02.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-03.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-egg.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/boat-noodle/boat-noodle-boat-noodle-tray-01.jpg", "img/bu/boat-noodle/boat-noodle-boat-noodle-tray-02.jpg", "img/bu/boat-noodle/boat-noodle-logo.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
 		]
 	},
 	{
@@ -747,15 +753,15 @@ var เพจร้านBU = [
 		bio: "ข้าวมันไก่+หมูแดงรังสิตภิรมย์ เลือกท็อปปิ้งได้ตามใจ หมูแดงหวานมัน ไข่ดาวกรอบขอบ ราคาย่อมเยา",
 		menuId: 105,
 		posts: [
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-pork-rice-01.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-boiled-pork.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-crispy-fried.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-01.jpg"], caption: "เซตข้าวหน้าต่าง ๆ จากร้านเรา หมูแดงหวานมัน ไข่ดาวกรอบขอบ เลือกได้ตามใจชอบ 🍳", daysAgo: 0 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-02.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-03.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-04.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-05.jpg"], caption: "สั่งเดลิเวอรีก็ได้นะ รสชาติเข้มข้นเหมือนเดิมทุกจาน", daysAgo: 1 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-06.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-07.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-08.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-09.jpg"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 2 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-10.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-11.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-12.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-13.jpg"], caption: "เมนูเด็ดอีกจานที่อยากให้ลอง รับรองไม่ผิดหวัง 😋", daysAgo: 3 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-14.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-15.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-16.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-17.jpg"], caption: "ลูกค้าประจำสั่งซ้ำทุกครั้งที่มา ลองแล้วจะรู้ว่าทำไม", daysAgo: 4 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-18.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-19.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-20.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-logo.jpg"], caption: "วันนี้วัตถุดิบสดใหม่เข้าร้านทุกเช้า การันตีความอร่อย", daysAgo: 5 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-rice-porridge.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-platter-01.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-platter-02.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-platter-03.jpg"], caption: "ใครยังไม่เคยลอง วันนี้แวะมาได้เลยนะ", daysAgo: 6 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-pork-rice-02.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-pork-rice-03.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-shrimp-soup.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-sliced-pork-soup.jpg"], caption: "จัดเต็มทุกจานแบบไม่กั๊ก แวะมาอุดหนุนกันเยอะ ๆ 🙏", daysAgo: 7 },
-			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-soup-pork.jpg"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 8 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-pork-rice-01.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-boiled-pork.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-crispy-fried.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-01.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-02.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-03.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-04.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-05.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-06.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-07.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-08.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-09.jpg"], caption: SEED_POST_NOTE, daysAgo: 2 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-10.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-11.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-12.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-13.jpg"], caption: SEED_POST_NOTE, daysAgo: 3 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-14.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-15.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-16.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-17.jpg"], caption: SEED_POST_NOTE, daysAgo: 4 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-18.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-19.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-fried-egg-stirfry-20.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-logo.jpg"], caption: SEED_POST_NOTE, daysAgo: 5 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-rice-porridge.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-platter-01.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-platter-02.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-platter-03.jpg"], caption: SEED_POST_NOTE, daysAgo: 6 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-pork-rice-02.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-roast-pork-rice-03.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-shrimp-soup.jpg", "img/bu/khaomankai-luangnuay/khaomankai-luangnuay-sliced-pork-soup.jpg"], caption: SEED_POST_NOTE, daysAgo: 7 },
+			{ images: ["img/bu/khaomankai-luangnuay/khaomankai-luangnuay-soup-pork.jpg"], caption: SEED_POST_NOTE, daysAgo: 8 },
 		]
 	},
 	{
@@ -766,11 +772,11 @@ var เพจร้านBU = [
 		bio: "อาหารตามสั่งเมนูเยอะ ใกล้ ม.กรุงเทพ เปิดยันดึก ตอบโจทย์สายกินมื้อดึก",
 		menuId: 106,
 		posts: [
-			{ images: ["img/bu/krua-baimint/krua-baimint-crispy-pork-basil.jpg", "img/bu/krua-baimint/krua-baimint-bacon-chili-salt.jpg", "img/bu/krua-baimint/krua-baimint-beef-basil-fried-egg.jpg", "img/bu/krua-baimint/krua-baimint-chicken-cashew.jpg"], caption: "เมนูตามสั่งครบเครื่อง สั่งอะไรก็ทำได้ อร่อยทุกจานจริง ๆ", daysAgo: 0 },
-			{ images: ["img/bu/krua-baimint/krua-baimint-chicken-curry-paste.jpg", "img/bu/krua-baimint/krua-baimint-dried-seafood-hotpot.jpg", "img/bu/krua-baimint/krua-baimint-fried-rice-sausage-ham.jpg", "img/bu/krua-baimint/krua-baimint-larb-moo.jpg"], caption: "หิวดึกก็แวะมาได้ เปิดยาวจนดึก อิ่มท้องก่อนกลับหอ 🌙", daysAgo: 1 },
-			{ images: ["img/bu/krua-baimint/krua-baimint-logo.jpg", "img/bu/krua-baimint/krua-baimint-panang-curry-pork.jpg", "img/bu/krua-baimint/krua-baimint-pork-basil-pepper.jpg", "img/bu/krua-baimint/krua-baimint-pork-black-pepper.jpg"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 2 },
-			{ images: ["img/bu/krua-baimint/krua-baimint-pork-egg-soup.jpg", "img/bu/krua-baimint/krua-baimint-pork-mushroom-sauce.jpg", "img/bu/krua-baimint/krua-baimint-salted-egg-spicy-salad.jpg", "img/bu/krua-baimint/krua-baimint-seafood-crispy-noodles-gravy.jpg"], caption: "เมนูเด็ดอีกจานที่อยากให้ลอง รับรองไม่ผิดหวัง 😋", daysAgo: 3 },
-			{ images: ["img/bu/krua-baimint/krua-baimint-seafood-rice-soup.jpg", "img/bu/krua-baimint/krua-baimint-shrimp-spicy-sauce.jpg", "img/bu/krua-baimint/krua-baimint-stirfried-noodles-basil.jpg", "img/bu/krua-baimint/krua-baimint-stirfried-squid-egg.jpg"], caption: "ลูกค้าประจำสั่งซ้ำทุกครั้งที่มา ลองแล้วจะรู้ว่าทำไม", daysAgo: 4 },
+			{ images: ["img/bu/krua-baimint/krua-baimint-crispy-pork-basil.jpg", "img/bu/krua-baimint/krua-baimint-bacon-chili-salt.jpg", "img/bu/krua-baimint/krua-baimint-beef-basil-fried-egg.jpg", "img/bu/krua-baimint/krua-baimint-chicken-cashew.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/krua-baimint/krua-baimint-chicken-curry-paste.jpg", "img/bu/krua-baimint/krua-baimint-dried-seafood-hotpot.jpg", "img/bu/krua-baimint/krua-baimint-fried-rice-sausage-ham.jpg", "img/bu/krua-baimint/krua-baimint-larb-moo.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
+			{ images: ["img/bu/krua-baimint/krua-baimint-logo.jpg", "img/bu/krua-baimint/krua-baimint-panang-curry-pork.jpg", "img/bu/krua-baimint/krua-baimint-pork-basil-pepper.jpg", "img/bu/krua-baimint/krua-baimint-pork-black-pepper.jpg"], caption: SEED_POST_NOTE, daysAgo: 2 },
+			{ images: ["img/bu/krua-baimint/krua-baimint-pork-egg-soup.jpg", "img/bu/krua-baimint/krua-baimint-pork-mushroom-sauce.jpg", "img/bu/krua-baimint/krua-baimint-salted-egg-spicy-salad.jpg", "img/bu/krua-baimint/krua-baimint-seafood-crispy-noodles-gravy.jpg"], caption: SEED_POST_NOTE, daysAgo: 3 },
+			{ images: ["img/bu/krua-baimint/krua-baimint-seafood-rice-soup.jpg", "img/bu/krua-baimint/krua-baimint-shrimp-spicy-sauce.jpg", "img/bu/krua-baimint/krua-baimint-stirfried-noodles-basil.jpg", "img/bu/krua-baimint/krua-baimint-stirfried-squid-egg.jpg"], caption: SEED_POST_NOTE, daysAgo: 4 },
 		]
 	},
 	{
@@ -781,8 +787,8 @@ var เพจร้านBU = [
 		bio: "หม่าล่าทั่งสาขา ม.กรุงเทพ เลือกวัตถุดิบเองได้ เผ็ดชาแบบต้นตำรับจีน",
 		menuId: 107,
 		posts: [
-			{ images: ["img/bu/chongmaotai-mala/chongmaotai-mala-condiments.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-ingredient-bar.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-mala-bowl-02.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-mala-bowl-03.jpg"], caption: "หม่าล่าทั่งร้อน ๆ เผ็ดชาแบบต้นตำรับ เลือกวัตถุดิบเองได้ตามใจชอบ 🌶️", daysAgo: 0 },
-			{ images: ["img/bu/chongmaotai-mala/chongmaotai-mala-mala-bowl-04.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-menu-board-01.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-menu-board-02.jpg"], caption: "วันนี้วัตถุดิบสดใหม่มาเต็มร้าน แวะมาเผ็ดชากันได้ยันดึก", daysAgo: 1 },
+			{ images: ["img/bu/chongmaotai-mala/chongmaotai-mala-condiments.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-ingredient-bar.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-mala-bowl-02.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-mala-bowl-03.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/chongmaotai-mala/chongmaotai-mala-mala-bowl-04.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-menu-board-01.jpg", "img/bu/chongmaotai-mala/chongmaotai-mala-menu-board-02.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
 		]
 	},
 	{
@@ -793,10 +799,10 @@ var เพจร้านBU = [
 		bio: "ส้มตำยำอีสานรสแซ่บ ม.กรุงเทพ-รังสิต ตำสดใหม่ทุกจาน เผ็ดได้ตามสั่ง",
 		menuId: 108,
 		posts: [
-			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-somtum.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-storefront.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-table-spread-01.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-table-spread-02.webp"], caption: "ตำใหม่ทุกจาน เผ็ดตามสั่งได้ วันนี้รสจัดจ้านเป็นพิเศษ ลองแล้วจะติดใจ 🌶️", daysAgo: 0 },
-			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-yum-chicken-01.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-chicken-02.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-corn-seafood.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-mixed-01.webp"], caption: "เซ็ตยำแซ่บครบเครื่อง สั่งคู่ข้าวเหนียวอร่อยจนลืมอิ่ม", daysAgo: 1 },
-			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-yum-mixed-02.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-salmon-01.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-salmon-02.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-seafood-raw.jpg"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 2 },
-			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-yum-squid-01.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-squid-02.jpg"], caption: "เมนูเด็ดอีกจานที่อยากให้ลอง รับรองไม่ผิดหวัง 😋", daysAgo: 3 },
+			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-somtum.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-storefront.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-table-spread-01.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-table-spread-02.webp"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-yum-chicken-01.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-chicken-02.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-corn-seafood.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-mixed-01.webp"], caption: SEED_POST_NOTE, daysAgo: 1 },
+			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-yum-mixed-02.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-salmon-01.webp", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-salmon-02.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-seafood-raw.jpg"], caption: SEED_POST_NOTE, daysAgo: 2 },
+			{ images: ["img/bu/tamyamyua-botan/tamyamyua-botan-yum-squid-01.jpg", "img/bu/tamyamyua-botan/tamyamyua-botan-yum-squid-02.jpg"], caption: SEED_POST_NOTE, daysAgo: 3 },
 		]
 	},
 	{
@@ -807,8 +813,8 @@ var เพจร้านBU = [
 		bio: "อาหารอีสานรสแซ่บ รังสิตภิรมย์ ราคาน่ารัก งบน้อยก็อิ่มได้",
 		menuId: 109,
 		posts: [
-			{ images: ["img/bu/aab-saep/aab-saep-crispy-rice-larb.jpg", "img/bu/aab-saep/aab-saep-grilled-fish.jpg", "img/bu/aab-saep/aab-saep-grilled-shrimp.jpg", "img/bu/aab-saep/aab-saep-larb-namtok.jpg"], caption: "ส้มตำแซ่บถึงเครื่อง ราคาน่ารัก งบน้อยก็อิ่มอร่อยได้ที่ร้านเรา 🥗", daysAgo: 0 },
-			{ images: ["img/bu/aab-saep/aab-saep-somtum.jpg"], caption: "เมนูอีสานจัดเต็มวันนี้ แวะมาแอบแซ่บกันได้เลยจ้า", daysAgo: 1 },
+			{ images: ["img/bu/aab-saep/aab-saep-crispy-rice-larb.jpg", "img/bu/aab-saep/aab-saep-grilled-fish.jpg", "img/bu/aab-saep/aab-saep-grilled-shrimp.jpg", "img/bu/aab-saep/aab-saep-larb-namtok.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/aab-saep/aab-saep-somtum.jpg"], caption: SEED_POST_NOTE, daysAgo: 1 },
 		]
 	},
 	{
@@ -819,7 +825,7 @@ var เพจร้านBU = [
 		bio: "สเต็กราคานักศึกษา ใกล้ ม.กรุงเทพ เนื้อนุ่มซอสเข้มข้น คุ้มทุกจาน",
 		menuId: 110,
 		posts: [
-			{ images: ["img/bu/sam-steak/sam-steak-porkchop-spaghetti.jpg", "img/bu/sam-steak/sam-steak-salad.jpg", "img/bu/sam-steak/sam-steak-spaghetti.jpg"], caption: "สเต็กจานเด็ดของร้าน เนื้อนุ่มซอสเข้มข้น ราคานักศึกษาคุ้มสุด ๆ 🥩", daysAgo: 0 },
+			{ images: ["img/bu/sam-steak/sam-steak-porkchop-spaghetti.jpg", "img/bu/sam-steak/sam-steak-salad.jpg", "img/bu/sam-steak/sam-steak-spaghetti.jpg"], caption: SEED_POST_NOTE, daysAgo: 0 },
 		]
 	},
 	{
@@ -830,14 +836,14 @@ var เพจร้านBU = [
 		bio: "ร้านอาหารตามสั่งเมนูเยอะใกล้ ม.กรุงเทพ มีทั้งผัดไทย ลาบ แกง อาหารทะเล เครื่องดื่ม ครบจบในร้านเดียว",
 		menuId: 111,
 		posts: [
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-01.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-drinks-platter.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-drinks.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-fried-rice-egg.webp"], caption: "เมนูเด็ดจากร้านเรา ผัดไทย ลาบไข่ดาว แซ่บครบเครื่อง ลองแล้วจะติดใจ 🍳", daysAgo: 0 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-fruit-platter.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-logo.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-menu-board-01.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-menu-board-02.webp"], caption: "หิวเมื่อไหร่แวะมาได้เลย เมนูเยอะเลือกได้ตามใจ ราคาเป็นมิตรกับกระเป๋านักศึกษา", daysAgo: 1 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-menu-board-03.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-02.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-03.jpg", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-04.webp"], caption: "อีกมุมของร้านวันนี้ บรรยากาศดีสุด ๆ 📸", daysAgo: 2 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-crab.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-01.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-02.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-03.webp"], caption: "เมนูเด็ดอีกจานที่อยากให้ลอง รับรองไม่ผิดหวัง 😋", daysAgo: 3 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-04.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-05.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-06.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-07.webp"], caption: "ลูกค้าประจำสั่งซ้ำทุกครั้งที่มา ลองแล้วจะรู้ว่าทำไม", daysAgo: 4 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-08.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-rice-egg-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-rice-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-roast-duck.webp"], caption: "วันนี้วัตถุดิบสดใหม่เข้าร้านทุกเช้า การันตีความอร่อย", daysAgo: 5 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-seafood-shrimp-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-soup-egg-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-soup-tom.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-storefront-01.webp"], caption: "ใครยังไม่เคยลอง วันนี้แวะมาได้เลยนะ", daysAgo: 6 },
-			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-storefront-02.webp"], caption: "จัดเต็มทุกจานแบบไม่กั๊ก แวะมาอุดหนุนกันเยอะ ๆ 🙏", daysAgo: 7 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-01.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-drinks-platter.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-drinks.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-fried-rice-egg.webp"], caption: SEED_POST_NOTE, daysAgo: 0 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-fruit-platter.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-logo.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-menu-board-01.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-menu-board-02.webp"], caption: SEED_POST_NOTE, daysAgo: 1 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-menu-board-03.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-02.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-03.jpg", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-04.webp"], caption: SEED_POST_NOTE, daysAgo: 2 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-pad-thai-crab.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-01.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-02.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-03.webp"], caption: SEED_POST_NOTE, daysAgo: 3 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-04.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-05.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-06.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-07.webp"], caption: SEED_POST_NOTE, daysAgo: 4 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-platter-mixed-08.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-rice-egg-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-rice-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-roast-duck.webp"], caption: SEED_POST_NOTE, daysAgo: 5 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-seafood-shrimp-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-soup-egg-set.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-soup-tom.webp", "img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-storefront-01.webp"], caption: SEED_POST_NOTE, daysAgo: 6 },
+			{ images: ["img/bu/kai-lae-khai-khaikhao/kai-lae-khai-khaikhao-storefront-02.webp"], caption: SEED_POST_NOTE, daysAgo: 7 },
 		]
 	},
 ];

@@ -205,13 +205,13 @@
 			spray(cx, cy, Math.round(16 * P) + 2, { r0: R * 0.35, speed: [120, 340], size: [4, 8], life: [0.7, 1.2], colors: ["#b48cff", "#d7c4ff", "#ffffff", "#8656e0"], base: { kind: "sparkle", drag: 2.2 } });
 			spray(cx, cy, Math.round(10 * P) + 1, { r0: R * 0.35, speed: [200, 420], size: [5, 8], life: [0.8, 1.2], colors: ["#a173f2", "#c9b8ff", "#ffd447"], base: { kind: "star", g: 360, drag: 1.2 } });
 			if (P > 0.6) spray(cx, cy - R * 0.1, 14, { r0: R * 0.2, speed: [180, 380], angle: -Math.PI / 2, spread: 1.3, size: [5, 9], life: [0.8, 1.2], colors: ["#f7f3fb", "#ece6f6", "#ffffff"], base: { kind: "shard", g: 700, drag: 0.9 } });
-			add({ kind: "ring", x: cx, y: cy, r0: R * 0.3, r1: R * 1.8, width: 5, color: "rgba(161,115,242,0.55)", life: 0.85 });
+			add({ kind: "ring", x: cx, y: cy, r0: R * 0.5, r1: R * 1.15, width: 5, color: "rgba(161,115,242,0.55)", life: 0.85 });
 		},
 		// ซุป — ละอองเหลืองทอง + ฟองลอยขึ้น + คลื่นเหลืองอ่อนแผ่ด้านข้าง · อบอุ่น นุ่มนวล
 		soup: function(cx, cy, P, R) {
 			spray(cx, cy, Math.round(34 * P), { r0: R * 0.35, speed: [120, 420], size: [2, 4.5], life: [0.7, 1.3], colors: ["#f7c948", "#f2b632", "#ffe08a", "#e9a31f"], base: { kind: "dot", g: 60 } });
 			for (var i = 0; i < Math.round(12 * P); i++) add({ kind: "bubble", x: cx + rnd(-R * 0.7, R * 0.7), y: cy + rnd(-R * 0.2, R * 0.5), vx: rnd(-30, 30), vy: rnd(-170, -80), g: -40, drag: 0.6, size: rnd(5, 12), life: rnd(1.1, 1.8), color: "rgba(233,163,31,0.85)", fill: "rgba(255,224,138,0.35)", wobble: rnd(4, 7), seed: rnd(0, 6), delay: rnd(0, 0.25) });
-			for (var w = 0; w < (P > 0.6 ? 3 : 1); w++) add({ kind: "ring", x: cx, y: cy + R * 0.25, r0: R * 0.5, r1: R * 2.4, sx: 1.6, sy: 0.45, width: 7, color: "rgba(255,214,102,0.6)", life: 1.1, delay: w * 0.16 });
+			for (var w = 0; w < (P > 0.6 ? 3 : 1); w++) add({ kind: "ring", x: cx, y: cy + R * 0.25, r0: R * 0.4, r1: R * 1.15, sx: 1.1, sy: 0.4, width: 6, color: "rgba(255,214,102,0.6)", life: 1.1, delay: w * 0.16 });
 		},
 		// ญี่ปุ่น — ซากุระ: ดอกซากุระบานกระจายออกจากไข่ + กลีบปลิวร่วงลงช้า ๆ ส่ายไปมา + ประกายขาว + วงแหวนชมพูจาง ๆ
 		japanese: function(cx, cy, P, R) {
@@ -225,7 +225,7 @@
 					wobble: rnd(2.5, 4.5), seed: rnd(0, 6), flip: rnd(3, 6), delay: rnd(0, 0.18) });
 			}
 			spray(cx, cy, Math.round(10 * P), { r0: R * 0.4, speed: [60, 220], size: [3.5, 6], life: [0.6, 1.1], colors: ["#ffffff"], base: { kind: "sparkle", drag: 2.4 } });
-			add({ kind: "ring", x: cx, y: cy, r0: R * 0.3, r1: R * 2, width: 5, color: "rgba(249,163,189,0.6)", life: 1 });
+			add({ kind: "ring", x: cx, y: cy, r0: R * 0.5, r1: R * 1.15, width: 5, color: "rgba(249,163,189,0.6)", life: 1 });
 		},
 		// เผ็ด — อนุภาคแดงส้มระเบิด + เปลวไฟเล็กพุ่งด้านข้าง + ประกายไฟเหลืองส้ม · ร้อนแรง
 		thaiisan: function(cx, cy, P, R) {
@@ -247,6 +247,41 @@
 			spray(cx, cy, Math.round(32 * P), { r0: R * 0.3, speed: [200, 520], size: [2.5, 5], life: [0.6, 1.1], colors: ["#f2861f", "#ffb627", "#ffd447", "#f06a1d"], base: { kind: "dot", g: 260, drag: 1.4 } });
 			spray(cx, cy, Math.round(12 * P) + 2, { r0: R * 0.35, speed: [220, 460], size: [6, 10], life: [0.8, 1.3], colors: ["#ffd447", "#ffb627", "#ffffff"], base: { kind: "star", g: 380, drag: 1.1 } });
 			spray(cx, cy, Math.round(18 * P), { r0: R * 0.3, speed: [160, 420], size: [2.5, 4.5], life: [0.7, 1.2], colors: ["#e9a23b", "#f5c76a", "#c9822e"], base: { kind: "crumb", g: 420, drag: 1 } });
+		},
+		// ตามสั่ง — ข้าวไข่ดาวผัดกระทะ: เม็ดข้าวขาว/เหลืองไข่แดงกระเด็นแบบผัดกระทะ + ไอร้อนลอยขึ้น · ส้มอิฐอบอุ่น
+		tamsang: function(cx, cy, P, R) {
+			spray(cx, cy - R * 0.1, Math.round(26 * P) + 2, { r0: R * 0.3, angle: -Math.PI / 2, spread: 1.5, speed: [200, 460], size: [2.4, 4], life: [0.7, 1.2], colors: ["#fffaf0", "#f4ead8", "#ffffff"], base: { kind: "crumb", g: 620, drag: 0.9 } });
+			spray(cx, cy, Math.round(18 * P), { r0: R * 0.3, speed: [140, 380], size: [2.5, 5], life: [0.6, 1.1], colors: ["#d0643a", "#e07a46", "#f5b82e", "#ffd447"], base: { kind: "dot", g: 220, drag: 1.6 } });
+			for (var s = 0; s < Math.round(5 * P) + 2; s++) add({ kind: "steam", x: cx + rnd(-R * 0.5, R * 0.5), y: cy - R * rnd(0.3, 0.7), vx: rnd(-15, 15), vy: rnd(-90, -50), g: -10, drag: 0.4, size: rnd(14, 22), life: rnd(1.1, 1.7), alpha: 0.6, wobble: rnd(2, 4), seed: rnd(0, 6), delay: rnd(0, 0.25) });
+		},
+		// เกาหลี — ซอสโคชูจังแดงเบอร์รี่กระเด็น + ประกายควันย่างเทาอุ่น · เข้มข้น
+		korean: function(cx, cy, P, R) {
+			spray(cx, cy, Math.round(34 * P), { r0: R * 0.3, speed: [200, 540], size: [2.5, 5], life: [0.6, 1.1], colors: ["#b3263e", "#d6455c", "#e8707f", "#8e1f33"], base: { kind: "dot", g: 240, drag: 1.6 } });
+			spray(cx, cy, Math.round(10 * P) + 2, { r0: R * 0.35, speed: [160, 360], size: [5, 8], life: [0.7, 1.1], colors: ["#e8707f", "#ffffff"], base: { kind: "sparkle", drag: 2 } });
+			for (var s = 0; s < Math.round(5 * P) + 2; s++) add({ kind: "steam", x: cx + rnd(-R * 0.6, R * 0.6), y: cy - R * rnd(0.2, 0.6), vx: rnd(-20, 20), vy: rnd(-80, -45), g: -10, drag: 0.4, size: rnd(14, 22), life: rnd(1.1, 1.7), alpha: 0.55, wobble: rnd(2, 4), seed: rnd(0, 6), delay: rnd(0, 0.25) });
+		},
+		// ของหวาน — เม็ดโรยหลากสีพาสเทล + หัวใจ/ดาวชมพู + ประกายขาว · หวานละมุน
+		dessert: function(cx, cy, P, R) {
+			spray(cx, cy, Math.round(30 * P) + 2, { r0: R * 0.3, speed: [180, 460], size: [2.5, 4.5], life: [0.8, 1.3], colors: ["#ff9ab8", "#ffc4d6", "#a8e6cf", "#ffe08a", "#7a4a2e"], base: { kind: "crumb", g: 380, drag: 1.1 } });
+			spray(cx, cy, Math.round(10 * P) + 2, { r0: R * 0.35, speed: [160, 380], size: [6, 10], life: [0.8, 1.3], colors: ["#ff9ab8", "#ffc4d6", "#ffffff"], base: { kind: "star", g: 260, drag: 1.2 } });
+			spray(cx, cy, Math.round(8 * P), { r0: R * 0.4, speed: [60, 220], size: [3.5, 6], life: [0.6, 1.1], colors: ["#ffffff"], base: { kind: "sparkle", drag: 2.4 } });
+		},
+		// เครื่องดื่ม — ไข่มุกน้ำตาลเด้งออก + ฟองฟ้าอมเขียวลอยขึ้น + ประกายน้ำแข็ง · สดชื่น
+		drink: function(cx, cy, P, R) {
+			spray(cx, cy, Math.round(14 * P) + 2, { r0: R * 0.3, speed: [180, 420], size: [4, 6.5], life: [0.8, 1.3], colors: ["#4a2f22", "#5c3a28", "#3b241a"], base: { kind: "dot", g: 520, drag: 1 } });
+			for (var i = 0; i < Math.round(14 * P) + 2; i++) add({ kind: "bubble", x: cx + rnd(-R * 0.7, R * 0.7), y: cy + rnd(-R * 0.2, R * 0.5), vx: rnd(-30, 30), vy: rnd(-180, -80), g: -40, drag: 0.6, size: rnd(5, 12), life: rnd(1.1, 1.8), color: "rgba(46,170,170,0.85)", fill: "rgba(170,228,232,0.35)", wobble: rnd(4, 7), seed: rnd(0, 6), delay: rnd(0, 0.25) });
+			spray(cx, cy, Math.round(10 * P), { r0: R * 0.4, speed: [80, 260], size: [3.5, 6], life: [0.6, 1.1], colors: ["#ffffff", "#c9f1f3"], base: { kind: "sparkle", drag: 2.4 } });
+		},
+		// สุขภาพ — ใบไม้เขียวปลิวร่วงช้า ๆ + ละอองเขียวมะนาว · สดใส เบา
+		healthy: function(cx, cy, P, R) {
+			var greens = ["#5fae4e", "#8cc84b", "#b8dd6a", "#3f8f3a"];
+			for (var i = 0; i < Math.round(20 * P) + 4; i++) {
+				var a = rnd(0, Math.PI * 2), sp = rnd(80, 280);
+				add({ kind: "petal", x: cx + Math.cos(a) * R * 0.3, y: cy + Math.sin(a) * R * 0.3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+					g: 60, drag: 1.8, size: rnd(5, 8), life: rnd(1.3, 2), color: pick(greens), rot: rnd(0, 6.3), vr: rnd(-3, 3),
+					wobble: rnd(2.5, 4.5), seed: rnd(0, 6), flip: rnd(3, 6), delay: rnd(0, 0.18) });
+			}
+			spray(cx, cy, Math.round(20 * P), { r0: R * 0.35, speed: [100, 320], size: [2, 3.6], life: [0.7, 1.2], colors: ["#b8dd6a", "#e4f3b0", "#8cc84b"], base: { kind: "dot", g: 40 } });
 		}
 	};
 

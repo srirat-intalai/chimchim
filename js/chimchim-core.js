@@ -675,9 +675,18 @@ var CHIMCHIM_SHOP_NUMBER_RULES = {
 	priceHigh: { min: 1, max: 100000 },
 	distance: { min: 0, max: 100000 } // เมตร (≤ 100 กม.)
 };
+// รับตัวเลขแบบยืดหยุ่น (กฎของ Postel): เลขไทย ๐–๙ / เลขเต็มความกว้าง → 0–9 · ตัด ฿ บาท baht THB จุลภาค ช่องว่าง · ตัด .00 ท้าย
+// เช่น "฿1,200" → "1200" · "40 บาท" → "40" · "๔๐" → "40" · ที่เหลือ (ตัวอักษรอื่น/ทศนิยมจริง) คงไว้ให้ตรวจแล้วเตือน
+function normalizeNumberText(raw) {
+	return String(raw == null ? "" : raw)
+		.replace(/[๐-๙]/g, function(d) { return String(d.charCodeAt(0) - 0x0E50); })
+		.replace(/[０-９]/g, function(d) { return String(d.charCodeAt(0) - 0xFF10); })
+		.replace(/บาท|baht|thb|฿|,|\s/gi, "")
+		.replace(/\.0+$/, "");
+}
 function checkShopNumber(field, raw) {
 	var rule = CHIMCHIM_SHOP_NUMBER_RULES[field];
-	var str = raw == null ? "" : String(raw).trim();
+	var str = normalizeNumberText(raw).trim();
 	if (!str) return { ok: false, field: field, key: "shop.numRequired" };
 	if (/^-\d+$/.test(str)) return { ok: false, field: field, key: "shop.numNoNegative" };
 	if (!/^\d+$/.test(str)) return { ok: false, field: field, key: "shop.numOnlyDigits" };

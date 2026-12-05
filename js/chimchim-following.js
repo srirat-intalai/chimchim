@@ -4,7 +4,8 @@
 // รองรับลิงก์ตรงจากหน้าโปรไฟล์ผ่าน query param ?filter=following
 
 /* --- ร้าน/คนในชุมชน — "ทั้งหมด" (11 ร้านจริงใกล้ ม.กรุงเทพ) หรือ "ที่ติดตามแล้ว" (รวมสมาชิกจริงที่ Follow ไว้ด้วย) --- */
-var currentPeopleFilter = 'all';
+// เข้าหน้ามา = เห็นร้านอาหารก่อน (ดูนักชิม/ที่ติดตามแล้ว กดปุ่มด้านบน)
+var currentPeopleFilter = 'shops';
 var currentPeopleSearch = '';
 function buildPersonCard(person) {
 	var col = document.createElement('div');
@@ -199,6 +200,7 @@ function renderCreators() {
 		if (emptyMsg) emptyMsg.hidden = followed.length > 0;
 	} else if (currentPeopleFilter === 'shops') {
 		appendCards(shops);
+		if (!shops.length) grid.appendChild(buildGridNote(t('following.shopsEmpty')));
 	} else if (currentPeopleFilter === 'people') {
 		grid.appendChild(buildGridNote(t('following.peopleWhyHint'), 'fgridhint'));
 		if (suggested.length) {
@@ -291,22 +293,27 @@ if (typeof syncLikesAndFollowsWithSupabase === "function") {
 	syncLikesAndFollowsWithSupabase(renderCreators);
 }
 
-/* --- ตัวกรอง: ร้านอาหาร / นักชิม / ที่ติดตามแล้ว (ปุ่มมี data-filter) — ไม่มีปุ่ม "ทั้งหมด" แล้ว
-   ยังไม่เลือก = ดูทั้งหมด (ร้าน + นักชิม) · กดปุ่มที่เลือกอยู่ซ้ำ = ยกเลิก กลับไปดูทั้งหมด --- */
+/* --- ตัวกรอง: ร้านอาหาร / นักชิม / ที่ติดตามแล้ว (ปุ่มมี data-filter) — เลือกได้ทีละแบบ มีแบบที่เลือกอยู่เสมอ
+   เข้าหน้ามา = ร้านอาหาร (ไม่รวมร้านกับนักชิมปนกันแล้ว) · กดปุ่มที่เลือกอยู่ซ้ำ = อยู่ที่เดิม --- */
 var peopleFilterBtns = document.querySelectorAll('.filtbtn[data-filter]');
+function paintPeopleFilterBtns() {
+	peopleFilterBtns.forEach(function(b) {
+		var on = b.getAttribute('data-filter') === currentPeopleFilter;
+		b.classList.toggle('active', on);
+		b.setAttribute('aria-pressed', on ? 'true' : 'false');
+	});
+}
 peopleFilterBtns.forEach(function(btn) {
-	btn.setAttribute('aria-pressed', 'false');
 	btn.addEventListener('click', function() {
 		var picked = this.getAttribute('data-filter');
-		currentPeopleFilter = currentPeopleFilter === picked ? 'all' : picked;
-		peopleFilterBtns.forEach(function(b) {
-			var on = b.getAttribute('data-filter') === currentPeopleFilter;
-			b.classList.toggle('active', on);
-			b.setAttribute('aria-pressed', on ? 'true' : 'false');
-		});
+		if (picked === currentPeopleFilter) return;
+		currentPeopleFilter = picked;
+		paintPeopleFilterBtns();
 		renderCreators();
 	});
 });
+paintPeopleFilterBtns();
+renderCreators();
 
 /* --- ค้นหาร้าน/คนในกริดนี้แบบสด ๆ พิมพ์แล้วกรองทันที --- */
 var followingSearchInput = document.getElementById('followingSearchInput');

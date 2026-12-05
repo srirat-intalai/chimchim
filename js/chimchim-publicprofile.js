@@ -777,6 +777,14 @@ function ppRenderShopShowcase(o) {
 	var grid = document.getElementById("ppDiaryList");
 	posts.forEach(function(p) { grid.appendChild(ppuPostCard(p, { name: o.name, color: o.posterColor })); });
 	grid.hidden = !posts.length;
+	// ร้านตั้งต้น (เพจร้าน BU) — โพสต์ทั้งหมดทีมทำเป็นตัวอย่าง ร้านไม่ได้โพสต์เอง: บอกตรง ๆ เหนือรูปโพสต์
+	if (o.seedPosts && posts.length) {
+		var seedNote = document.createElement("p");
+		seedNote.className = "seednote";
+		seedNote.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i><span></span>';
+		seedNote.lastChild.textContent = t("seed.postNote");
+		grid.parentNode.insertBefore(seedNote, grid);
+	}
 	if (!posts.length) {
 		document.getElementById("ppDiaryState").hidden = false;
 		document.getElementById("ppDiaryMsg").textContent = t("publicprofile.noPosts");
@@ -863,7 +871,7 @@ if (ppIsBuShop) {
 	if (!buShop) {
 		document.getElementById("ppContent").innerHTML = '<p style="text-align:center;padding:60px 20px;color:#999;">' + t("common.profileNotFound") + '</p>';
 	} else {
-		ppRenderShopShowcase({ followId: ppUid, name: buShop.name, avatar: buShop.avatar, cover: buShop.cover || null, cat: buShop.cat, bio: buShop.bio, posts: buShop.posts, shopId: buShop.menuId, levelKey: "publicprofile.buShopLevel", posterColor: "var(--avatar-grad, linear-gradient(135deg, #4a4852, #1f1e24))" });
+		ppRenderShopShowcase({ seedPosts: true, followId: ppUid, name: buShop.name, avatar: buShop.avatar, cover: buShop.cover || null, cat: buShop.cat, bio: buShop.bio, posts: buShop.posts, shopId: buShop.menuId, levelKey: "publicprofile.buShopLevel", posterColor: "var(--avatar-grad, linear-gradient(135deg, #4a4852, #1f1e24))" });
 	}
 } else if (ppIsPage) {
 	var pageId = ppUid.slice("page-".length);

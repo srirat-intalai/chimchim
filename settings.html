@@ -14,13 +14,11 @@
       <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
       <meta name="description" content="CHIMCHIM - App settings: appearance and language">
       <title>Settings - CHIMCHIM</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
-      <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+      <link rel="stylesheet" href="css/chimchim-fonts.css"/>
       <link rel="stylesheet" href="css/all.min.css"/>
       <link rel="stylesheet" href="css/style.css" />
       <link rel="stylesheet" href="css/chimchim-refresh.css" />
+      <script src="js/chimchim-vt.js"></script>
    </head>
    <body class="appshell" style="padding-bottom:30px;">
       <div class="obtopnav" style="max-width:520px;margin:0 auto;padding:20px 20px 0;">
@@ -109,8 +107,15 @@
                <i class="fas" aria-hidden="true" id="shopStatusIcon"></i>
                <div><b id="shopStatusTitle"></b><span id="shopStatusText"></span></div>
             </div>
+            <!-- ขั้นตอนสร้างร้าน 3 ขั้น เชื่อมด้วยเส้น — ขั้นที่กำลังอยู่เป็นสีแบรนด์ ขั้นที่กรอกช่องบังคับครบแล้วขึ้นเครื่องหมายถูก แตะเพื่อข้ามไปขั้นนั้น -->
+            <ol class="shopsteps" id="shopSteps" data-i18n-aria="shop.stepsLabel" aria-label="ขั้นตอนสร้างร้าน">
+               <li><button type="button" data-step="1"><span class="ss-dot"><span class="ss-num">1</span><i class="fas fa-check" aria-hidden="true"></i></span><span class="ss-lbl" data-i18n="shop.stepInfo">ข้อมูลร้าน</span></button></li>
+               <li><button type="button" data-step="2"><span class="ss-dot"><span class="ss-num">2</span><i class="fas fa-check" aria-hidden="true"></i></span><span class="ss-lbl" data-i18n="shop.stepPlace">ที่ตั้งร้าน</span></button></li>
+               <li><button type="button" data-step="3"><span class="ss-dot"><span class="ss-num">3</span><i class="fas fa-check" aria-hidden="true"></i></span><span class="ss-lbl" data-i18n="shop.stepHoursShort">เวลาเปิด</span></button></li>
+            </ol>
             <form id="shopForm" class="apform" novalidate>
                <div class="aperr" id="shopErr"></div>
+               <h2 class="shopsec" id="shopSec1"><span class="shopsec-n" aria-hidden="true">1</span><span data-i18n="shop.stepInfo">ข้อมูลร้าน</span></h2>
                <label class="flbl req" for="shopName" data-i18n="shop.shopName">Shop name</label>
                <input class="fctrl" type="text" id="shopName" placeholder="เช่น ร้านป้าหน่อย ข้าวมันไก่" data-i18n-ph="shop.shopNamePlaceholder" required/>
                <label class="flbl req" for="shopDish" data-i18n="shop.featuredDish">Featured dish</label>
@@ -173,8 +178,7 @@
                <div class="numfield"><input class="fctrl" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" id="shopPriceLow" aria-describedby="shopPriceLowErr" required/><p class="numerr" id="shopPriceLowErr" aria-live="polite"></p></div>
                <label class="flbl req" for="shopPriceHigh" data-i18n="shop.priceHigh">Price high (฿)</label>
                <div class="numfield"><input class="fctrl" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" id="shopPriceHigh" aria-describedby="shopPriceHighErr" required/><p class="numerr" id="shopPriceHighErr" aria-live="polite"></p></div>
-               <label class="flbl req" for="shopUni" data-i18n="shop.nearUni">Near which university</label>
-               <select class="fctrl" id="shopUni" required></select>
+               <h2 class="shopsec" id="shopSec2"><span class="shopsec-n" aria-hidden="true">2</span><span data-i18n="shop.stepPlace">ที่ตั้งร้าน</span></h2>
                <!-- ตำแหน่งร้านจริง (บังคับ) — ใช้ตำแหน่งปัจจุบันตอนอยู่ที่ร้าน หรือวางลิงก์ Google Maps ของร้าน -->
                <span class="flbl req" id="shopLocLbl" data-i18n="shop.mapLabel">ตำแหน่งร้าน</span>
                <div class="shoploc" id="shopLoc" role="group" aria-labelledby="shopLocLbl" aria-describedby="shopLocationHint">
@@ -188,13 +192,22 @@
                </div>
                <p class="shoploc-status" id="shopMapCoords" role="status" aria-live="polite"></p>
                <p class="rowsub shopmap-hint" id="shopLocationHint" data-i18n="shop.mapHint">เปิด Google Maps → ค้นหาร้าน → แชร์ → คัดลอกลิงก์ แล้ววางที่นี่ (ทีมงานจะใช้ตำแหน่งนี้ตรวจร้าน)</p>
+               <label class="flbl req" for="shopUni" data-i18n="shop.nearUni">Near which university</label>
+               <select class="fctrl" id="shopUni" required></select>
+               <p class="rowsub shopuni-auto" id="shopUniAuto" role="status" hidden></p>
+               <h2 class="shopsec" id="shopSec3"><span class="shopsec-n" aria-hidden="true">3</span><span data-i18n="shop.stepHours">เวลาเปิดและรายละเอียด</span></h2>
                <label class="flbl" for="shopDesc" data-i18n="shop.shortDesc">Short pitch</label>
                <textarea class="fctrl" id="shopDesc" rows="2" placeholder="บอกจุดเด่นร้านคุณสั้น ๆ" data-i18n-ph="shop.bioPlaceholder"></textarea>
                <label class="flbl req" for="shopHours" data-i18n="shop.hours">Opening hours</label>
                <input class="fctrl" type="text" id="shopHours" placeholder="เช่น 10:00 – 20:00 น." data-i18n-ph="shop.hoursPlaceholder"/>
                <label class="flbl" for="shopPromo" data-i18n="shop.promo">Special promotion (optional)</label>
                <input class="fctrl" type="text" id="shopPromo" placeholder="เช่น ลด 10% เมื่อสั่งผ่านแอป" data-i18n-ph="shop.promoPlaceholder"/>
-               <button type="submit" class="btn-red w-100 justify-content-center mt-2" id="shopSubmitBtn"><i class="fas fa-floppy-disk"></i><span data-i18n="shop.submit">Post to Community</span></button>
+               <!-- ปุ่มเดินขั้น: ย้อนกลับ · ถัดไป (ขั้น 1–2) / ปุ่มบันทึกร้าน (ขั้นสุดท้าย) -->
+               <div class="shopnav" id="shopNav">
+                  <button type="button" class="rdghost shopnav-back" id="shopBackBtn" hidden><i class="fas fa-arrow-left" aria-hidden="true"></i><span data-i18n="shop.stepBack">ย้อนกลับ</span></button>
+                  <button type="button" class="btn-red justify-content-center shopnav-main" id="shopNextBtn"><span data-i18n="shop.stepNext">ถัดไป</span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                  <button type="submit" class="btn-red justify-content-center shopnav-main" id="shopSubmitBtn"><i class="fas fa-floppy-disk"></i><span data-i18n="shop.submit">Post to Community</span></button>
+               </div>
             </form>
             <a href="#" id="shopViewLink" class="rdghost" style="width:100%;margin-top:10px;" hidden data-i18n="shop.viewMyShop">View my shop</a>
             <button type="button" class="proflogoutbtn" id="shopDeleteBtn" style="margin-top:10px;" hidden><i class="fas fa-trash me-2"></i><span data-i18n="shop.deleteMyShop">Delete my shop</span></button>
@@ -209,6 +222,12 @@
                <i class="fas fa-chevron-down"></i>
             </button>
             <p class="rowsub" style="margin-top:10px;margin-bottom:0;" data-i18n="settings.postingAsHint">New posts you add from your profile will be posted as whichever you pick here.</p>
+         </div>
+
+         <!-- ข้อกำหนดและความเป็นส่วนตัว — เปิดอ่านได้ทุกเมื่อ -->
+         <div class="profcard legalcard">
+            <div class="profcardtit"><i class="fas fa-scale-balanced me-1" aria-hidden="true"></i><span data-i18n="legal.cardTitle">ข้อกำหนดและความเป็นส่วนตัว</span></div>
+            <p class="legalcard-links"><a href="privacy.html" data-i18n="legal.privacy">นโยบายความเป็นส่วนตัว</a><a href="terms.html" data-i18n="legal.terms">ข้อกำหนดการใช้งาน</a></p>
          </div>
 
          <!-- ออกจากระบบ — ล่างสุดของหน้าตั้งค่า (ย้ายมาจากหน้าโปรไฟล์) แสดงเฉพาะตอนล็อกอินอยู่ -->

@@ -327,6 +327,13 @@ if (authPopBox) {
 function openAuthPop(tab) {
 	if (!authPop) return;
 	authPopReturnFocus = document.activeElement;
+	var pending = !getSession() && pendingVerifyEmail();
+	if (pending && tab !== "verify") {
+		authPop.classList.add("open");
+		document.body.style.overflow = "hidden";
+		openVerifyStep(pending, false);
+		return;
+	}
 	switchAuthTab(tab || "login");
 	document.getElementById("loginErr").classList.remove("show");
 	document.getElementById("registerErr").classList.remove("show");
@@ -344,11 +351,69 @@ function closeAuthPop() {
 }
 function switchAuthTab(tab) {
 	var isLogin = tab === "login";
-	if (authPopBox) authPopBox.setAttribute("aria-label", t(isLogin ? "auth.login" : "auth.register"));
+	var isVerify = tab === "verify";
+	var verifyForm = document.getElementById("verifyForm");
+	if (authPopBox) authPopBox.setAttribute("aria-label", t(isVerify ? "auth.verifyTitle" : isLogin ? "auth.login" : "auth.register"));
 	document.getElementById("apTabLogin").classList.toggle("active", isLogin);
-	document.getElementById("apTabRegister").classList.toggle("active", !isLogin);
+	document.getElementById("apTabRegister").classList.toggle("active", !isLogin && !isVerify);
+	var tabs = document.querySelector("#authPop .aptabs");
+	if (tabs) tabs.style.display = isVerify ? "none" : "";
 	document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
-	document.getElementById("registerForm").style.display = isLogin ? "none" : "block";
+	document.getElementById("registerForm").style.display = !isLogin && !isVerify ? "block" : "none";
+	if (verifyForm) verifyForm.style.display = isVerify ? "block" : "none";
+}
+
+/* --- ยืนยันอีเมลด้วยรหัส (แทนการให้ออกจากแอปไปกดลิงก์ในอีเมล แล้วหลายคนไม่กลับมา)
+   สมัครเสร็จ/ล็อกอินด้วยอีเมลที่ยังไม่ยืนยัน → หน้าต่างเดิมเปลี่ยนเป็นช่องกรอกรหัสทันที กรอกแล้วเข้าแอปเลย
+   จำอีเมลที่รอยืนยันไว้ (sessionStorage) — ออกไปเปิดอีเมลแล้วกลับมาเปิดหน้าต่างเข้าสู่ระบบ = เจอช่องกรอกรหัสต่อเลย --- */
+var PENDING_VERIFY_KEY = "chimchim_pending_verify_email";
+var verifyResendTimer = null;
+function pendingVerifyEmail() {
+	try { return sessionStorage.getItem(PENDING_VERIFY_KEY) || ""; } catch (e) { return ""; }
+}
+function setPendingVerifyEmail(email) {
+	try { if (email) sessionStorage.setItem(PENDING_VERIFY_KEY, email); else sessionStorage.removeItem(PENDING_VERIFY_KEY); } catch (e) {}
+}
+function startResendCooldown(seconds) {
+	var btn = document.getElementById("verifyResend");
+	if (!btn) return;
+	clearInterval(verifyResendTimer);
+	var left = seconds;
+	function paint() {
+		btn.disabled = left > 0;
+		btn.textContent = left > 0 ? t("auth.resendIn").replace("{s}", left) : t("auth.resendCode");
+	}
+	paint();
+	verifyResendTimer = setInterval(function() {
+		left--;
+		paint();
+		if (left <= 0) clearInterval(verifyResendTimer);
+	}, 1000);
+}
+function openVerifyStep(email, justSent) {
+	setPendingVerifyEmail(email);
+	if (!authPop.classList.contains("open")) openAuthPop("verify");
+	switchAuthTab("verify");
+	document.getElementById("verifyEmailShow").textContent = email;
+	document.getElementById("verifyErr").classList.remove("show");
+	var input = document.getElementById("verifyCode");
+	input.value = "";
+	startResendCooldown(justSent ? 60 : 0);
+	setTimeout(function() { input.focus({ preventScroll: true }); }, 60);
+}
+function setAuthFormBusy(form, busy, loadingKey) {
+	var button = form.querySelector('button[type="submit"]');
+	var label = button && button.querySelector("[data-i18n]");
+	form.dataset.busy = busy ? "true" : "false";
+	if (!button || !label) return;
+	button.disabled = busy;
+	if (busy) {
+		button.setAttribute("aria-busy", "true");
+		label.textContent = t(loadingKey);
+	} else {
+		button.removeAttribute("aria-busy");
+		label.textContent = t(label.getAttribute("data-i18n"));
+	}
 }
 var loginBtnEl = document.getElementById("loginBtn");
 if (loginBtnEl) {
@@ -380,6 +445,7 @@ if (authPop) {
 	document.getElementById("registerForm").addEventListener("submit", function(e) {
 		e.preventDefault();
 		var form = this;
+		if (form.dataset.busy === "true") return;
 		var errBox = document.getElementById("registerErr");
 		errBox.classList.remove("show");
 
@@ -387,14 +453,27 @@ if (authPop) {
 		var email = document.getElementById("registerEmail").value.trim().toLowerCase();
 		var password = document.getElementById("registerPassword").value;
 
-		if (!name || !email || password.length < 4) {
+		if (!name || !email) {
 			errBox.textContent = t("auth.fillAllFields");
 			errBox.classList.add("show");
 			return;
 		}
+		// รหัสผ่าน: อย่างน้อย 6 ตัว + ไม่ใช่รหัสยอดฮิต/เดาง่าย (ตรงกับรายการเงื่อนไขใต้ช่อง) — ผิดเมื่อกดสมัครถึงเตือนแดง
+		var pwProblem = chimchimPasswordProblem(password, name, email);
+		if (pwProblem) {
+			errBox.textContent = t(pwProblem);
+			errBox.classList.add("show");
+			if (typeof window.chimchimPwRevealErrors === "function") window.chimchimPwRevealErrors();
+			document.getElementById("registerPassword").focus();
+			return;
+		}
 
-		sbSignUp(name, email, password).then(function(res) {
+		setAuthFormBusy(form, true, "auth.registering");
+		Promise.resolve().then(function() {
+			return sbSignUp(name, email, password);
+		}).then(function(res) {
 			if (!res.ok) {
+				setAuthFormBusy(form, false);
 				if (res.errorCode === "user_already_exists" || res.errorCode === 422) {
 					errBox.textContent = t("auth.emailAlreadyRegistered");
 				} else if (res.errorCode === "over_email_send_rate_limit" || res.errorCode === 429) {
@@ -408,16 +487,21 @@ if (authPop) {
 			}
 			if (res.needsEmailConfirm) {
 				errBox.classList.remove("show");
-				closeAuthPop();
+				setAuthFormBusy(form, false);
 				form.reset();
-				showToast(t("auth.checkEmailToConfirm").replace("{email}", email));
+				openVerifyStep(email, true);
 				return;
 			}
+			setAuthFormBusy(form, false);
 			closeAuthPop();
 			refreshAuthUI();
 			form.reset();
 			// ทุกบัญชีเป็นแบบเดียวกันหมด -> พาไปทำแบบสอบถาม Food DNA ต่อเสมอ
 			window.location.href = "profile-setup.html";
+		}, function() {
+			setAuthFormBusy(form, false);
+			errBox.textContent = t("auth.genericError");
+			errBox.classList.add("show");
 		});
 	});
 
@@ -425,21 +509,50 @@ if (authPop) {
 	document.getElementById("loginForm").addEventListener("submit", function(e) {
 		e.preventDefault();
 		var form = this;
+		if (form.dataset.busy === "true") return;
 		var errBox = document.getElementById("loginErr");
 		errBox.classList.remove("show");
 
 		var email = document.getElementById("loginEmail").value.trim().toLowerCase();
 		var password = document.getElementById("loginPassword").value;
 
-		sbSignIn(email, password).then(function(res) {
+		setAuthFormBusy(form, true, "auth.loggingIn");
+		Promise.resolve().then(function() {
+			return sbSignIn(email, password);
+		}).then(function(res) {
 			if (!res.ok) {
-				errBox.textContent = (res.errorCode === "email_not_confirmed")
-					? t("auth.emailNotConfirmed")
-					: t("auth.invalidCredentials");
+				if (res.errorCode === "email_not_confirmed" && typeof sbResendSignupCode === "function") {
+					return Promise.resolve().then(function() {
+						return sbResendSignupCode(email);
+					}).then(function(r) {
+						setAuthFormBusy(form, false);
+						openVerifyStep(email, !!(r && r.ok));
+						if (r && !r.ok && (r.errorCode === "over_email_send_rate_limit" || r.errorCode === 429)) {
+							var ve = document.getElementById("verifyErr");
+							ve.textContent = t("auth.emailRateLimited");
+							ve.classList.add("show");
+						}
+					}, function() {
+						setAuthFormBusy(form, false);
+						openVerifyStep(email, false);
+						var ve = document.getElementById("verifyErr");
+						ve.textContent = t("auth.genericError");
+						ve.classList.add("show");
+					});
+				}
+				if (res.errorCode === "email_not_confirmed") {
+					setAuthFormBusy(form, false);
+					errBox.textContent = t("auth.emailNotConfirmed");
+					errBox.classList.add("show");
+					return;
+				}
+				setAuthFormBusy(form, false);
+				errBox.textContent = t("auth.invalidCredentials");
 				errBox.classList.add("show");
 				return;
 			}
 			var me = getMe();
+			setAuthFormBusy(form, false);
 			closeAuthPop();
 			refreshAuthUI();
 			form.reset();
@@ -448,8 +561,85 @@ if (authPop) {
 			setTimeout(function() {
 				window.location.reload();
 			}, 600);
+		}, function() {
+			setAuthFormBusy(form, false);
+			errBox.textContent = t("auth.genericError");
+			errBox.classList.add("show");
 		});
 	});
+
+	var verifyFormEl = document.getElementById("verifyForm");
+	if (verifyFormEl) {
+		var codeInput = document.getElementById("verifyCode");
+		// รับเฉพาะตัวเลข (วางรหัสที่มีช่องว่าง/ขีดมาก็ได้)
+		codeInput.addEventListener("input", function() {
+			var digits = this.value.replace(/\D/g, "").slice(0, 10);
+			if (digits !== this.value) this.value = digits;
+		});
+		verifyFormEl.addEventListener("submit", function(e) {
+			e.preventDefault();
+			var form = this;
+			var errBox = document.getElementById("verifyErr");
+			var email = pendingVerifyEmail();
+			var code = codeInput.value.replace(/\D/g, "");
+			errBox.classList.remove("show");
+			if (code.length < 6) {
+				errBox.textContent = t("auth.codeTooShort");
+				errBox.classList.add("show");
+				codeInput.focus();
+				return;
+			}
+			if (!email || form.dataset.busy === "true") return;
+			setAuthFormBusy(form, true, "auth.verifying");
+			Promise.resolve().then(function() {
+				return sbVerifySignupCode(email, code);
+			}).then(function(res) {
+				if (!res.ok) {
+					setAuthFormBusy(form, false);
+					errBox.textContent = t(res.errorCode === "over_request_rate_limit" || res.errorCode === 429 ? "auth.codeRateLimited" : "auth.codeInvalid");
+					errBox.classList.add("show");
+					codeInput.select();
+					return;
+				}
+				setAuthFormBusy(form, false);
+				setPendingVerifyEmail("");
+				clearInterval(verifyResendTimer);
+				closeAuthPop();
+				refreshAuthUI();
+				// บัญชีเพิ่งยืนยันเสร็จ = บัญชีใหม่ → พาไปทำแบบสอบถาม Food DNA ต่อ (เหมือนสมัครแบบไม่ต้องยืนยัน)
+				window.location.href = "profile-setup.html";
+			}, function() {
+				setAuthFormBusy(form, false);
+				errBox.textContent = t("auth.genericError");
+				errBox.classList.add("show");
+			});
+		});
+		document.getElementById("verifyResend").addEventListener("click", function() {
+			var email = pendingVerifyEmail();
+			var errBox = document.getElementById("verifyErr");
+			if (!email || this.disabled) return;
+			this.disabled = true;
+			sbResendSignupCode(email).then(function(res) {
+				if (res.ok) {
+					errBox.classList.remove("show");
+					showToast(t("auth.codeResent").replace("{email}", email));
+					startResendCooldown(60);
+				} else {
+					errBox.textContent = t(res.errorCode === "over_email_send_rate_limit" || res.errorCode === 429 ? "auth.emailRateLimited" : "auth.genericError");
+					errBox.classList.add("show");
+					startResendCooldown(res.errorCode === "over_email_send_rate_limit" || res.errorCode === 429 ? 60 : 0);
+				}
+			});
+		});
+		document.getElementById("verifyChangeEmail").addEventListener("click", function(e) {
+			e.preventDefault();
+			setPendingVerifyEmail("");
+			clearInterval(verifyResendTimer);
+			switchAuthTab("register");
+			var em = document.getElementById("registerEmail");
+			if (em) em.focus();
+		});
+	}
 }
 
 document.addEventListener("keydown", function(e) {
@@ -874,6 +1064,8 @@ function renderCommunityFeed(container, catFilter) {
 	if (loadingMore) loadingMore.hidden = true;
 
 	if (items.length === 0) {
+		var seedNoteEmpty = document.getElementById("communityFeedNote");
+		if (seedNoteEmpty) seedNoteEmpty.hidden = true;
 		if (emptyMsg) {
 			emptyMsg.textContent = (catFilter && catFilter !== "all") ? (t("home.feedEmptyCat") || "ยังไม่มีโพสต์ในหมวดนี้") : t("home.feedEmpty");
 			emptyMsg.hidden = false;
@@ -881,6 +1073,9 @@ function renderCommunityFeed(container, catFilter) {
 		return;
 	}
 	if (emptyMsg) emptyMsg.hidden = true;
+	// มีโพสต์ตัวอย่างของทีมในฟีด → บอกครั้งเดียวเหนือฟีดว่าป้าย "ตัวอย่าง" หมายถึงอะไร
+	var seedNote = document.getElementById("communityFeedNote");
+	if (seedNote) seedNote.hidden = !items.some(function(item) { return item.kind === "bushop"; });
 
 	appendNextFeedBatch(FEED_INITIAL_SIZE);
 	wireFeedLoadMoreSentinel();
@@ -918,7 +1113,7 @@ function buildFeedItemEl(item) {
 			'<div class="feedhead">' +
 				avatarHtml +
 				'<div class="feednm">' +
-					'<div class="feedname">' + escapeHtml(item.posterName) + ((item.kind === "mockup" || item.kind === "page") ? ' <i class="fas fa-store feedstoreico" title="' + t("common.restaurantIcon") + '"></i>' : "") + "</div>" +
+					'<div class="feedname">' + escapeHtml(item.posterName) + ((item.kind === "mockup" || item.kind === "page") ? ' <i class="fas fa-store feedstoreico" title="' + t("common.restaurantIcon") + '"></i>' : "") + (item.kind === "bushop" ? ' <span class="feedseedtag">' + escapeHtml(t("home.feedSeedTag")) + "</span>" : "") + "</div>" +
 					'<div class="feedtime" data-feed-time="' + escapeHtml(item.date) + '">' + formatFeedTime(item.date) + "</div>" +
 				"</div>" +
 				(canReportFeedItem(item) ? '<button type="button" class="feedmore" aria-label="' + t("report.postOptions") + '"><i class="fas fa-ellipsis"></i></button>' : "") +
@@ -930,7 +1125,8 @@ function buildFeedItemEl(item) {
 				'<button class="feedcommentbtn" type="button"><i class="far fa-comment"></i><span></span></button>' +
 			"</div>" +
 			'<div class="feedlikesline" hidden></div>' +
-			'<div class="feedcap"><b>' + escapeHtml(item.posterName) + "</b> " + escapeHtml(item.caption) + "</div>" +
+			// โพสต์ตัวอย่างของทีม: ในฟีดไม่ซ้ำข้อความอธิบายยาวทุกโพสต์ (มีป้าย "ตัวอย่าง" ข้างชื่อ + หมายเหตุเหนือฟีดครั้งเดียว)
+			(item.kind === "bushop" && typeof SEED_POST_NOTE !== "undefined" && item.caption === SEED_POST_NOTE ? "" : '<div class="feedcap"><b>' + escapeHtml(item.posterName) + "</b> " + escapeHtml(item.caption) + "</div>") +
 			'<div class="feedcomments" hidden></div>';
 
 		if (item.posterLink) {
@@ -1496,4 +1692,148 @@ function chimchimTokenLoadFailed() {
 	if (!chimchimTokenReady()) return;
 	chimchimPaintFire(null); // บัญชีจริงเห็นไฟทันที (เทา) ระหว่างรอสถานะจากฐานข้อมูล
 	chimchimRefreshTokens();
+})();
+
+/* =====================================================================
+   รหัสผ่านตอนสมัคร — ให้กำลังใจทันที เตือนทีหลัง
+   - รายการเงื่อนไขใต้ช่อง: ข้อที่ผ่านติ๊กเขียวทันทีที่พิมพ์ · ข้อที่ยังไม่ผ่านไม่แดงจนกว่าจะออกจากช่อง/กดสมัคร
+   - ขอบรอบช่องค่อย ๆ วิ่งรอบตามความแข็งแรง ปิดเป็นวงเต็มเมื่อรหัสแข็งแรง (ไม่ต้องมีป้าย อ่อน/แข็งแรง)
+   - ปุ่มโชว์/ซ่อนรหัส (ช่องสมัคร + ช่องเข้าสู่ระบบ) · โชว์รหัสอยู่ = น้องไดโนในหน้าต่างหันหน้าหนี ไม่แอบดู
+   ขั้นต่ำ 6 ตัว = ค่าเริ่มต้นของ Supabase Auth (Authentication → Providers → Email → Minimum password length)
+   ===================================================================== */
+var CHIMCHIM_PW_MIN = 6;
+// รหัสยอดฮิต/เดาง่าย (ตัวพิมพ์เล็ก) — ไม่ครบทุกตัวในโลก แต่กันตัวที่คนใช้บ่อยที่สุดได้
+var CHIMCHIM_PW_COMMON = ["123456", "1234567", "12345678", "123456789", "1234567890", "654321", "111111", "000000", "123123", "112233", "121212", "147258", "159753", "123321", "666666", "888888", "999999", "555555", "777777", "123654", "987654", "password", "password1", "password123", "passw0rd", "qwerty", "qwerty123", "qwertyuiop", "asdfgh", "zxcvbn", "1q2w3e", "1q2w3e4r", "q1w2e3", "abc123", "abcdef", "abcd1234", "iloveyou", "iloveyou1", "admin", "admin123", "welcome", "letmein", "monkey", "dragon", "sunshine", "princess", "football", "baseball", "superman", "batman", "chimchim", "chimchim1", "chimchim123", "aaaaaa", "secret", "secret123", "thailand", "bangkok", "123qwe", "qwe123", "1qaz2wsx", "zaq12wsx"];
+function chimchimPwChecks(pw, name, email) {
+	var low = String(pw || "").toLowerCase();
+	var local = String(email || "").toLowerCase().split("@")[0];
+	var nm = String(name || "").toLowerCase().replace(/\s+/g, "");
+	var seq = "01234567890123456789abcdefghijklmnopqrstuvwxyzqwertyuiopasdfghjklzxcvbnm";
+	var guessable = CHIMCHIM_PW_COMMON.indexOf(low) !== -1 ||
+		/^(.)\1+$/.test(low) ||                                   // ตัวเดียวซ้ำ เช่น aaaaaa
+		(low.length >= 4 && seq.indexOf(low) !== -1) ||           // เรียงต่อกัน เช่น 345678 / abcdef / asdfgh
+		(local.length >= 3 && low.indexOf(local) !== -1) ||       // มีชื่ออีเมลอยู่ในรหัส
+		(nm.length >= 3 && low.indexOf(nm) !== -1);               // มีชื่อตัวเองอยู่ในรหัส
+	return {
+		length: low.length >= CHIMCHIM_PW_MIN,
+		notCommon: low.length > 0 && !guessable,
+		mix: /[a-zA-Zก-๙]/.test(pw) && /\d/.test(pw),
+		long: low.length >= 10
+	};
+}
+// ปัญหาแรกของรหัส (คีย์ข้อความ) หรือ "" = ใช้ได้ — เงื่อนไขที่บังคับ: ยาวพอ + เดาไม่ง่าย
+function chimchimPasswordProblem(pw, name, email) {
+	var c = chimchimPwChecks(pw, name, email);
+	if (!c.length) return "auth.pwTooShort";
+	if (!c.notCommon) return "auth.pwTooCommon";
+	return "";
+}
+(function() {
+	function addToggle(input, withChecklist) {
+		if (!input || input.dataset.pwReady) return;
+		input.dataset.pwReady = "1";
+		var wrap = document.createElement("div");
+		wrap.className = "pwwrap";
+		input.parentNode.insertBefore(wrap, input);
+		wrap.appendChild(input);
+		var btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "pweye";
+		btn.setAttribute("aria-pressed", "false");
+		btn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
+		function paintBtn() {
+			var shown = input.type === "text";
+			btn.setAttribute("aria-pressed", shown ? "true" : "false");
+			btn.setAttribute("aria-label", t(shown ? "auth.pwHide" : "auth.pwShow"));
+			btn.firstChild.className = "fas " + (shown ? "fa-eye-slash" : "fa-eye");
+			// น้องไดโนไม่แอบดู: โชว์รหัสอยู่ = มุดกลับเข้าไข่ (ไข่ปิด img/Dino/3.png) · ซ่อนรหัส = โผล่หัวออกมาเหมือนเดิม
+			var box = input.closest(".apbox");
+			var dino = box && box.querySelector(".apdino");
+			if (dino) {
+				if (!dino.dataset.openSrc) dino.dataset.openSrc = dino.getAttribute("src");
+				var hide = !!box.querySelector(".pwwrap input[type=text]");
+				var want = hide ? "img/Dino/3.png" : dino.dataset.openSrc;
+				if (dino.getAttribute("src") !== want) {
+					dino.setAttribute("src", want);
+					dino.classList.remove("is-hop");
+					void dino.offsetWidth;
+					dino.classList.add("is-hop");
+				}
+				dino.classList.toggle("is-hiding", hide);
+			}
+		}
+		btn.addEventListener("click", function() {
+			var pos = input.selectionStart;
+			input.type = input.type === "password" ? "text" : "password";
+			paintBtn();
+			input.focus({ preventScroll: true });
+			try { if (pos !== null) input.setSelectionRange(pos, pos); } catch (e) {}
+		});
+		wrap.appendChild(btn);
+		paintBtn();
+		// ปิดหน้าต่าง/สลับแท็บ = ซ่อนรหัสกลับ
+		input.addEventListener("pwreset", function() { input.type = "password"; paintBtn(); });
+		if (withChecklist) addChecklist(input, wrap);
+	}
+	function addChecklist(input, wrap) {
+		wrap.classList.add("pwring");
+		var list = document.createElement("ul");
+		list.className = "pwrules";
+		list.id = "pwRules";
+		list.setAttribute("aria-live", "polite");
+		[["length", "auth.pwRuleLength"], ["notCommon", "auth.pwRuleCommon"], ["mix", "auth.pwRuleMix"]].forEach(function(r) {
+			var li = document.createElement("li");
+			li.setAttribute("data-rule", r[0]);
+			li.innerHTML = '<i class="fas fa-circle" aria-hidden="true"></i><span></span>';
+			li.lastChild.textContent = t(r[1]).replace("{n}", CHIMCHIM_PW_MIN);
+			list.appendChild(li);
+		});
+		wrap.insertAdjacentElement("afterend", list);
+		input.setAttribute("aria-describedby", "pwRules");
+		var touched = false;
+		function paint() {
+			var form = input.form;
+			var name = form && form.querySelector("#registerName") ? form.querySelector("#registerName").value : "";
+			var email = form && form.querySelector("#registerEmail") ? form.querySelector("#registerEmail").value : "";
+			var c = chimchimPwChecks(input.value, name, email);
+			list.querySelectorAll("li").forEach(function(li) {
+				var ok = c[li.getAttribute("data-rule")];
+				li.classList.toggle("is-ok", ok);
+				// ยังไม่ผ่าน: แดงเฉพาะข้อบังคับ และหลังจากออกจากช่อง/กดสมัครแล้วเท่านั้น
+				li.classList.toggle("is-bad", !ok && touched && li.getAttribute("data-rule") !== "mix" && input.value.length > 0);
+				li.querySelector("i").className = "fas " + (ok ? "fa-circle-check" : li.classList.contains("is-bad") ? "fa-circle-xmark" : "fa-circle");
+			});
+			// ขอบรอบช่อง: ผ่านข้อบังคับ = 70% · + ผสมตัวอักษรกับตัวเลข = 85% · + ยาว 10 ตัวขึ้นไป = ปิดวงเต็ม
+			var p = 0;
+			if (input.value) p = Math.min(60, input.value.length / CHIMCHIM_PW_MIN * 60);
+			if (c.length && c.notCommon) p = 70 + (c.mix ? 15 : 0) + (c.long ? 15 : 0);
+			if (c.length && c.notCommon && c.mix && c.long) p = 100;
+			wrap.style.setProperty("--pw", p);
+			// รหัสผ่านเงื่อนไขแล้ว → เอาข้อความเตือนเรื่องรหัสที่ค้างจากตอนกดสมัครออก (ไม่ดุค้างไว้)
+			var errBox = document.getElementById("registerErr");
+			if (errBox && c.length && c.notCommon && (errBox.textContent === t("auth.pwTooShort") || errBox.textContent === t("auth.pwTooCommon"))) errBox.classList.remove("show");
+			wrap.classList.toggle("is-strong", p >= 100);
+			wrap.classList.toggle("is-ok", p >= 70 && p < 100);
+		}
+		input.addEventListener("input", paint);
+		input.addEventListener("blur", function() { if (input.value) { touched = true; paint(); } });
+		var form = input.form;
+		if (form) {
+			form.addEventListener("input", function(e) { if (e.target !== input) paint(); });
+			form.addEventListener("reset", function() { touched = false; setTimeout(paint, 0); });
+		}
+		window.chimchimPwRevealErrors = function() { touched = true; paint(); };
+		paint();
+	}
+	var reg = document.getElementById("registerPassword");
+	if (reg) reg.placeholder = t("auth.pwPlaceholder").replace("{n}", CHIMCHIM_PW_MIN);
+	addToggle(reg, true);
+	addToggle(document.getElementById("loginPassword"), false);
+	// ปิดหน้าต่างเข้าสู่ระบบ = ซ่อนรหัสกลับทุกช่อง (น้องหันกลับมา)
+	var pop = document.getElementById("authPop");
+	if (pop && window.MutationObserver) {
+		new MutationObserver(function() {
+			if (!pop.classList.contains("open")) pop.querySelectorAll(".pwwrap input").forEach(function(i) { if (i.type === "text") i.dispatchEvent(new Event("pwreset")); });
+		}).observe(pop, { attributes: true, attributeFilter: ["class"] });
+	}
 })();

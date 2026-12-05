@@ -52,6 +52,31 @@ function sbSignUp(name, email, password) {
 	});
 }
 
+// ยืนยันอีเมลด้วย "รหัส" จากอีเมล (กรอกในแอป ไม่ต้องออกไปกดลิงก์) — คืน Promise<{ ok, errorCode, error }>
+// ต้องตั้งเทมเพลตอีเมล "Confirm signup" ใน Supabase Dashboard ให้แสดง {{ .Token }} (ดู README หัวข้อยืนยันอีเมลด้วยรหัส)
+// ลองแบบ "signup" ก่อน (รหัสยืนยันการสมัคร) ไม่ผ่านค่อยลอง "email" (รหัสอีเมลทั่วไปของ Supabase เวอร์ชันใหม่)
+function sbVerifySignupCode(email, code) {
+	if (!sbClient) return Promise.resolve({ ok: false, error: "Supabase client not configured" });
+	function attempt(type) {
+		return sbClient.auth.verifyOtp({ email: email, token: code, type: type });
+	}
+	return attempt("signup").then(function(res) {
+		return res.error ? attempt("email") : res;
+	}).then(function(res) {
+		if (res.error) return { ok: false, errorCode: res.error.code || res.error.status, error: res.error.message };
+		if (res.data && res.data.user) sbSyncLocalSession(res.data.user);
+		return { ok: !!(res.data && res.data.session) };
+	});
+}
+// ส่งรหัสยืนยันการสมัครใหม่อีกครั้ง — คืน Promise<{ ok, errorCode, error }>
+function sbResendSignupCode(email) {
+	if (!sbClient) return Promise.resolve({ ok: false, error: "Supabase client not configured" });
+	return sbClient.auth.resend({ type: "signup", email: email }).then(function(res) {
+		if (res.error) return { ok: false, errorCode: res.error.code || res.error.status, error: res.error.message };
+		return { ok: true };
+	});
+}
+
 // เข้าสู่ระบบผ่าน Supabase Auth จริง — คืน Promise<{ ok, errorCode, error }>
 function sbSignIn(email, password) {
 	if (!sbClient) return Promise.resolve({ ok: false, error: "Supabase client not configured" });

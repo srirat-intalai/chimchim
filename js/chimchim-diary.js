@@ -572,6 +572,7 @@ formEl.addEventListener("submit", function(ev) {
 	var save = document.getElementById("dfSave");
 	var saveText = document.getElementById("dfSaveText");
 	save.disabled = true;
+	save.setAttribute("aria-busy", "true");
 	saveText.textContent = t("diary.saving");
 	document.getElementById("dfFormErr").hidden = true;
 	var editing = formEditId;
@@ -581,7 +582,8 @@ formEl.addEventListener("submit", function(ev) {
 	(editing ? diaryUpdate(editing, input, progress) : diaryAdd(input, progress)).then(function(res) {
 		formBusy = false;
 		save.disabled = false;
-		saveText.textContent = t("diary.save");
+		save.removeAttribute("aria-busy");
+		saveText.textContent = t("diary.saveMeal");
 		if (res.error) {
 			// บันทึกไม่สำเร็จ: ฟอร์มยังเก็บข้อมูลไว้ครบ แจ้งสาเหตุจริง
 			var err = document.getElementById("dfFormErr");
@@ -610,6 +612,14 @@ formEl.addEventListener("submit", function(ev) {
 		// บันทึกมีรูป → ฐานข้อมูลให้เหรียญไดอารี่ของวันนี้ (Phase 27) แล้วเปิดหน้าต่างลุ้นดาวให้
 		if (res.entry.img) afterPhotoSaved();
 		if (typeof logEvent === "function") logEvent("diary_entry_created", { hasPhoto: !!res.entry.img, hasShop: !!res.entry.shopId });
+	}, function(e) {
+		formBusy = false;
+		save.disabled = false;
+		save.removeAttribute("aria-busy");
+		saveText.textContent = t("diary.saveMeal");
+		var err = document.getElementById("dfFormErr");
+		err.textContent = diaryErrorText(sbErrorReason(e));
+		err.hidden = false;
 	});
 });
 

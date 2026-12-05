@@ -636,11 +636,7 @@ section {
   margin-bottom: 12px;
 }
 .stitle span {
-  color: var(--primary);
-  background: linear-gradient(120deg, var(--primary) 10%, #9b7fe8 55%, var(--dark) 110%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary); /* คำเด่นในหัวข้อ: สีม่วงสีเดียว (เลิกใช้ตัวหนังสือไล่สี) */
 }
 /* ใช้กับคำแรกของหัวข้อที่ต้องมี data-i18n เป็นของตัวเอง (เช่นสลับลำดับคำ TH/EN ได้) แต่ไม่อยากให้ไล่สีเหมือนคำเด่นหลัก */
 .stitle span.stitleplain {
@@ -3789,4 +3785,19 @@ h1.obq {
 }
 .rdinforow {
   color: var(--text-muted);
+}
+
+/* Expand small controls' hit areas without changing their visible dimensions. */
+button {
+  position: relative;
+}
+button::after,
+.mhrt::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }

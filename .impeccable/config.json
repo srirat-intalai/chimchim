@@ -26,7 +26,10 @@
         "value": "*",
         "files": [
           "diary.html",
-          "roulette.html"
+          "roulette.html",
+          "home.html",
+          "privacy.html",
+          "terms.html"
         ],
         "createdAt": "2026-11-22T15:56:42.682Z",
         "reason": "Intentional egg-shell crack: polygon points trace the SVG crack lines (shell halves) and the cracked-shell rim on the roulette result card; geometric zigzag, not a decorative blob. Rules live in shared css/chimchim-refresh.css, so diary.html also sees them."

@@ -78,11 +78,32 @@
 			coordsEl.appendChild(a);
 		}
 	}
+	// เจ้าของเลือกมหาลัยเองแล้ว (หรือแก้ร้านเดิมที่มีมหาลัยอยู่แล้ว) = ไม่เลือกทับให้
+	var uniTouched = !!(myShop && myShop.uni);
+	uniSelect.addEventListener("change", function() { uniTouched = true; });
+	// ปักหมุดร้านแล้ว → เลือกมหาลัยที่ใกล้ร้านที่สุดให้อัตโนมัติ (ไม่ต้องหาเองในรายการยาว) ยังเปลี่ยนเองได้
+	function pickNearestUni() {
+		if (uniTouched || shopLat === null || typeof มหาวิทยาลัยพิกัด === "undefined") return;
+		var best = null, bestD = Infinity;
+		Array.prototype.forEach.call(uniSelect.options, function(o) {
+			var c = มหาวิทยาลัยพิกัด[o.value];
+			if (!c) return;
+			var d = ระยะทางฮาเวอร์ไซน์(shopLat, shopLng, c.lat, c.lng);
+			if (d < bestD) { bestD = d; best = o.value; }
+		});
+		if (!best) return;
+		uniSelect.value = best;
+		uniSelect.classList.remove("is-invalid");
+		var note = document.getElementById("shopUniAuto");
+		if (note) { note.textContent = t("shop.uniAuto").replace("{uni}", best); note.hidden = false; }
+	}
 	function setShopLocation(lat, lng) {
 		shopLat = Math.round(lat * 1e6) / 1e6;
 		shopLng = Math.round(lng * 1e6) / 1e6;
 		locBox.classList.remove("is-invalid");
 		showLocStatus(t("shop.pinSet").replace("{lat}", shopLat.toFixed(5)).replace("{lng}", shopLng.toFixed(5)), false);
+		pickNearestUni();
+		if (typeof window.chimchimShopStepsRefresh === "function") window.chimchimShopStepsRefresh();
 	}
 	// ดึงพิกัดจากลิงก์ Google Maps / ข้อความพิกัด — คืน { lat, lng } หรือ null
 	// !3d…!4d = พิกัดของหมุดร้านจริง (แม่นกว่า) / @lat,lng = จุดกึ่งกลางแผนที่ / ?q= ?query= ?ll= / "lat, lng" ตรง ๆ
@@ -354,9 +375,10 @@
 		showSelected();
 	}
 
-	/* --- ช่องตัวเลข (ราคาต่ำ/ราคาสูง/ระยะทาง) — พิมพ์ได้เฉพาะเลข 0-9 ไม่มีปุ่มลูกศร (type="text" + inputmode="numeric")
-	   ตัวอักษรไทย/อังกฤษ/สัญลักษณ์ถูกกันไม่ให้เข้าช่อง + ขอบแดงและข้อความเตือนใต้ช่อง แก้จนถูกแล้วเตือนหายเอง
-	   วางข้อความที่มีตัวอักษรปน = ปฏิเสธทั้งก้อน (ไม่ตัดเหลือแต่ตัวเลขเอง เดาผิดได้ เช่น "1,500" ≠ 1500 หรือ 15)
+	/* --- ช่องตัวเลข (ราคาต่ำ/ราคาสูง) — ไม่มีปุ่มลูกศร (type="text" + inputmode="numeric")
+	   รับแบบยืดหยุ่น (กฎของ Postel): เลขไทย/เลขเต็มความกว้าง แปลงเป็น 0-9 · ฿ บาท จุลภาค ช่องว่าง ตัดทิ้ง · .00 ท้ายตัดทิ้ง
+	   (normalizeNumberText ใน core — ใช้ทั้งตอนพิมพ์/วาง และตอนตรวจก่อนบันทึก) เช่น "฿1,200" → 1200 · "๔๐ บาท" → 40
+	   ตัวอักษรอื่น/ทศนิยมจริง (เช่น 12.5) = ขอบแดงและข้อความเตือนใต้ช่อง แล้วคืนค่าที่ถูกล่าสุด แก้จนถูกแล้วเตือนหายเอง
 	   ลบจนว่างได้ระหว่างพิมพ์ (ไม่เติม 0 ให้เอง) — ช่องว่าง/ช่วงค่า/ราคาต่ำ>สูง ตรวจตอนออกจากช่องและตอนบันทึก --- */
 	var NUM_FIELDS = { shopPriceLow: "priceLow", shopPriceHigh: "priceHigh" };
 	function numError(input, text) {
@@ -378,32 +400,30 @@
 			digitsWarn = true;
 			numError(input, t("shop.numOnlyDigits"));
 		}
-		input.addEventListener("beforeinput", function(e) {
-			if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") return; // ดู paste ด้านล่าง
-			if (e.data && /\D/.test(e.data) && e.cancelable) {
-				e.preventDefault();
-				warnDigits();
-			}
-		});
+		// รับแบบยืดหยุ่น: พิมพ์/วาง เลขไทย ฿ บาท จุลภาค ได้ — แปลงเป็นตัวเลขล้วนให้เอง (normalizeNumberText ใน core)
+		// เตือนเฉพาะเมื่อมีตัวอักษรที่แปลงไม่ได้จริง ๆ (เช่น ตัวอักษร/ทศนิยม) แล้วคืนค่าที่ถูกล่าสุด
 		input.addEventListener("paste", function(e) {
 			var text = ((e.clipboardData || window.clipboardData) || { getData: function() { return ""; } }).getData("text");
-			var trimmed = String(text || "").trim();
+			var clean = normalizeNumberText(String(text || "").trim());
 			e.preventDefault();
-			if (!/^\d+$/.test(trimmed)) { warnDigits(); return; }
-			// ใส่ตัวเลขที่วางแทนส่วนที่เลือกไว้ (เหมือนวางปกติ) แล้วแจ้ง input ให้ตรวจต่อ
+			if (!/^\d+$/.test(clean)) { warnDigits(); return; }
 			var start = input.selectionStart, end = input.selectionEnd;
-			var next = input.value.slice(0, start) + trimmed + input.value.slice(end);
+			var next = input.value.slice(0, start) + clean + input.value.slice(end);
 			if (next.length > input.maxLength && input.maxLength > 0) { warnDigits(); return; }
 			input.value = next;
-			input.setSelectionRange(start + trimmed.length, start + trimmed.length);
+			input.setSelectionRange(start + clean.length, start + clean.length);
 			input.dispatchEvent(new Event("input", { bubbles: true }));
 		});
-		// ตาข่ายชั้นสุดท้าย: แป้นพิมพ์ไทย/IME/ลากวาง ที่ beforeinput ยกเลิกไม่ได้ → คืนค่าที่ถูกล่าสุด
 		input.addEventListener("input", function() {
-			if (!/^\d*$/.test(input.value)) {
+			var clean = normalizeNumberText(input.value);
+			if (!/^\d*$/.test(clean)) {
 				input.value = lastValid;
 				warnDigits();
 				return;
+			}
+			if (clean !== input.value) {
+				input.value = clean;
+				try { input.setSelectionRange(clean.length, clean.length); } catch (e) {}
 			}
 			lastValid = input.value;
 			if (digitsWarn || input.classList.contains("is-invalid")) {
@@ -541,6 +561,164 @@
 	refreshPersonaUI(newShopMode ? getMyShop() : myShop);
 	refreshDeleteBtn(myShop);
 
+	/* --- ฟอร์มสร้าง/แก้ร้านแบบทีละขั้น (ข้อมูลร้าน → ที่ตั้ง → เวลาเปิด) — เห็นทีละขั้น ไม่โผล่ทั้งฟอร์มพร้อมกัน
+	   "ถัดไป" ตรวจเฉพาะช่องบังคับของขั้นนั้น (เตือนแดงเฉพาะช่องในขั้นนั้น) · ขั้นสุดท้ายถึงมีปุ่มบันทึกร้าน
+	   แถบขั้นตอนด้านบน: ขั้นที่ครบแล้วขึ้นเครื่องหมายถูก แตะย้อนไปขั้นก่อนหน้าได้เสมอ ไปข้างหน้าได้ถ้าขั้นก่อนหน้าครบ --- */
+	(function() {
+		var stepsEl = document.getElementById("shopSteps");
+		var form = document.getElementById("shopForm");
+		if (!stepsEl || !form) return;
+		var errBox = document.getElementById("shopErr");
+		var nav = document.getElementById("shopNav");
+		var backBtn = document.getElementById("shopBackBtn");
+		var nextBtn = document.getElementById("shopNextBtn");
+		var submitBtn = document.getElementById("shopSubmitBtn");
+		var LAST = 3;
+		var val = function(id) { var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; };
+		// ช่องบังคับของแต่ละขั้น: [ยังขาดไหม, id ช่องที่เตือนแดง, ชื่อช่อง]
+		var CHECKS = {
+			1: function() { return [[!val("shopName"), "shopName", "shop.shopName"], [!val("shopDish"), "shopDish", "shop.featuredDish"], [!val("shopCat"), "shopCatSearch", "shop.category"], [!val("shopImage"), "shopImageUploadBox", "shop.featuredImage"], [!val("shopPriceLow"), "shopPriceLow", "shop.priceLow"], [!val("shopPriceHigh"), "shopPriceHigh", "shop.priceHigh"]]; },
+			2: function() { return [[shopLat === null || shopLng === null, "shopLoc", "shop.mapLabel"], [!val("shopUni"), "shopUni", "shop.nearUni"]]; },
+			3: function() { return [[!val("shopHours"), "shopHours", "shop.hours"]]; }
+		};
+		var missingOf = function(n) { return CHECKS[n]().filter(function(f) { return f[0]; }); };
+		var done = function(n) { return missingOf(n).length === 0; };
+
+		// แบ่งลูกของฟอร์มเป็นขั้นตามหัวข้อ #shopSec1–3 (ช่องแจ้งเตือนกับแถบปุ่มอยู่ทุกขั้น)
+		var stepOf = 0;
+		Array.prototype.forEach.call(form.children, function(el) {
+			var m = /^shopSec(\d)$/.exec(el.id || "");
+			if (m) stepOf = +m[1];
+			if (el === errBox || el === nav || !stepOf) return;
+			el.setAttribute("data-fstep", stepOf);
+		});
+
+		var btns = stepsEl.querySelectorAll("button[data-step]");
+		var current = 1;
+		function paint() {
+			btns.forEach(function(b) {
+				var n = +b.getAttribute("data-step");
+				var ok = done(n);
+				var reachable = n <= current || [1, 2, 3].every(function(k) { return k >= n || done(k); });
+				b.classList.toggle("is-done", ok && n !== current);
+				b.classList.toggle("is-current", n === current);
+				// ขั้นที่ยังไปไม่ได้ยังกดได้ (ไม่ใช้ disabled) — กดแล้วบอกว่าต้องทำอะไรก่อน
+				b.classList.toggle("is-locked", !reachable);
+				if (reachable) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true");
+				if (n === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+				b.setAttribute("aria-label", b.querySelector(".ss-lbl").textContent + (ok ? " — " + t("shop.stepDone") : !reachable ? " — " + t("shop.stepLocked") : ""));
+			});
+		}
+		function clearErrors() {
+			errBox.classList.remove("show");
+			form.querySelectorAll(".is-invalid").forEach(function(el) { el.classList.remove("is-invalid"); });
+			form.querySelectorAll(".fixhint").forEach(function(el) { el.remove(); });
+		}
+		// คำบอกวิธีแก้ใต้ช่องที่ยังขาด (ข้อความด้านบนบอกว่าขาดอะไร ข้อความใต้ช่องบอกว่าต้องทำอย่างไร)
+		function addFixHint(id) {
+			var el = document.getElementById(id);
+			var key = "shop.fix." + id;
+			if (!el || t(key) === key) return;
+			var anchor = el.closest(".numfield") || el;
+			var hint = document.createElement("p");
+			hint.className = "fixhint";
+			hint.id = "fix-" + id;
+			hint.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i><span></span>';
+			hint.lastChild.textContent = t(key);
+			anchor.insertAdjacentElement("afterend", hint);
+			var target = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) ? el : null;
+			if (target) target.setAttribute("aria-describedby", ((target.getAttribute("aria-describedby") || "").replace(/\s*fix-\S+/g, "") + " fix-" + id).trim());
+		}
+		function show(n, moveFocus) {
+			current = Math.max(1, Math.min(LAST, n));
+			form.querySelectorAll("[data-fstep]").forEach(function(el) {
+				el.classList.toggle("is-offstep", +el.getAttribute("data-fstep") !== current);
+			});
+			backBtn.hidden = current === 1;
+			nextBtn.hidden = current === LAST;
+			submitBtn.hidden = current !== LAST;
+			paint();
+			// ขั้นใหม่เริ่มจากหัวฟอร์ม (ถ้าเลื่อนลงไปแล้ว) และโฟกัสหัวข้อขั้นให้โปรแกรมอ่านจอบอกว่าอยู่ขั้นไหน
+			var top = formCard.getBoundingClientRect().top + window.scrollY - 12;
+			if (window.scrollY > top) window.scrollTo({ top: top, behavior: "auto" });
+			if (moveFocus) {
+				var sec = document.getElementById("shopSec" + current);
+				if (sec) { sec.setAttribute("tabindex", "-1"); sec.focus({ preventScroll: true }); }
+			}
+		}
+		// ตรวจขั้นนี้ — ขาดช่องไหนเตือนแดงเฉพาะช่องในขั้นนี้ แล้วพาไปช่องแรกที่ขาด
+		function checkStep(n) {
+			clearErrors();
+			var missing = missingOf(n);
+			if (missing.length) {
+				errBox.textContent = t("shop.missingField").replace("{field}", missing.map(function(f) { return t(f[2]); }).join(", "));
+				errBox.classList.add("show");
+				missing.forEach(function(f) { var el = document.getElementById(f[1]); if (el) el.classList.add("is-invalid"); addFixHint(f[1]); });
+				var first = document.getElementById(missing[0][1]);
+				if (first) {
+					first.scrollIntoView({ behavior: "smooth", block: "center" });
+					if (first.focus && /^(INPUT|TEXTAREA|SELECT)$/.test(first.tagName)) first.focus({ preventScroll: true });
+				}
+				return false;
+			}
+			if (n === 1 && !readShopNumbers()) return false; // ราคาต่ำสุด/สูงสุดต้องถูกต้องก่อนไปต่อ
+			return true;
+		}
+		function next() {
+			if (!checkStep(current)) return;
+			show(current + 1, true);
+		}
+		nextBtn.addEventListener("click", next);
+		backBtn.addEventListener("click", function() { clearErrors(); show(current - 1, true); });
+		btns.forEach(function(b) {
+			b.addEventListener("click", function() {
+				var n = +b.getAttribute("data-step");
+				if (n === current) return;
+				if (n < current) { clearErrors(); show(n, true); return; }
+				// ไปข้างหน้า: ต้องผ่านทุกขั้นก่อนหน้า — ขั้นแรกที่ยังไม่ครบ = พาไปขั้นนั้นแล้วบอกว่าขาดอะไร
+				for (var k = current; k < n; k++) {
+					if (k !== current) show(k, false);
+					if (!checkStep(k)) return;
+				}
+				clearErrors();
+				show(n, true);
+			});
+		});
+		// กด Enter ในช่องกรอกระหว่างขั้น 1–2 = ถัดไป (ไม่ส่งทั้งฟอร์ม/ไม่ขึ้นแดงทั้งฟอร์ม)
+		form.addEventListener("submit", function(e) {
+			if (current === LAST) return;
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			next();
+		}, true);
+		// ตอนบันทึก ถ้ายังขาดช่องในขั้นอื่น (เช่น ลบค่าทิ้งหลังผ่านขั้นนั้นมาแล้ว) พาย้อนไปขั้นที่ขาดก่อน
+		window.chimchimShopShowStepOf = function(el) {
+			var holder = el && el.closest && el.closest("[data-fstep]");
+			if (holder && +holder.getAttribute("data-fstep") !== current) show(+holder.getAttribute("data-fstep"), false);
+		};
+		window.chimchimShopStepsRefresh = function() {
+			paint();
+			if (shopLat !== null) { var h = document.getElementById("fix-shopLoc"); if (h) h.remove(); }
+		};
+		form.addEventListener("input", function(e) {
+			var h = e.target && e.target.id && document.getElementById("fix-" + e.target.id);
+			if (h && String(e.target.value || "").trim()) { h.remove(); e.target.classList.remove("is-invalid"); }
+		});
+		form.addEventListener("input", paint);
+		form.addEventListener("change", paint);
+		// รูปเมนูเด่นตั้งค่าช่องซ่อน #shopImage จากโค้ด (ไม่มี input event) — ดูการเปลี่ยนของรูปตัวอย่างแทน
+		var prev = document.getElementById("shopImagePreviewImg");
+		if (prev && window.MutationObserver) new MutationObserver(function() {
+			paint();
+			if (val("shopImage")) {
+				var h = document.getElementById("fix-shopImageUploadBox");
+				if (h) h.remove();
+				document.getElementById("shopImageUploadBox").classList.remove("is-invalid");
+			}
+		}).observe(prev, { attributes: true, attributeFilter: ["src", "hidden"] });
+		show(1, false);
+	})();
+
 	document.getElementById("shopForm").addEventListener("submit", function(e) {
 		e.preventDefault();
 		var errBox = document.getElementById("shopErr");
@@ -572,6 +750,7 @@
 			errBox.classList.add("show");
 			missing.forEach(function(f) { var el = document.getElementById(f[1]); if (el) el.classList.add("is-invalid"); });
 			var first = document.getElementById(missing[0][1]);
+			if (first && typeof window.chimchimShopShowStepOf === "function") window.chimchimShopShowStepOf(first);
 			if (first) {
 				first.scrollIntoView({ behavior: "smooth", block: "center" });
 				if (first.focus && /^(INPUT|TEXTAREA|SELECT)$/.test(first.tagName)) first.focus({ preventScroll: true });

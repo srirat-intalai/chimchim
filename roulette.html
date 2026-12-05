@@ -14,18 +14,16 @@
       <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
       <meta name="description" content="ChimChim - ไข่ปริศนาสุ่มร้าน ตัดสินใจไม่ได้ว่าจะกินอะไร แตะไข่แล้วให้ ChimChim เปิดร้านจริงให้เลย">
       <title>ไข่ปริศนาสุ่มร้าน - ChimChim</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
-      <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+      <link rel="stylesheet" href="css/chimchim-fonts.css"/>
       <link href="css/aos.css" rel="stylesheet"/>
       <link rel="stylesheet" href="css/all.min.css"/>
       <link rel="stylesheet" href="css/style.css" />
       <link rel="stylesheet" href="css/chimchim-refresh.css" />
+      <script src="js/chimchim-vt.js"></script>
    </head>
    <body class="appshell">
       <header class="apptop">
-         <a href="home.html" class="apptop-logo">
+         <a href="home.html" class="apptop-logo" data-i18n-aria="nav.homeLogo" aria-label="ChimChim หน้าแรก">
             <div class="aico"><img src="img/logo-mark.png" alt="" width="36" height="36"/></div>
             <div class="anm">CHIM<span>CHIM</span></div>
          </a>
@@ -47,20 +45,9 @@
                   <span class="rwallet-badge" data-token-waiting hidden></span>
                </button>
                <h1 class="stitle" style="font-size:1.5rem;margin-bottom:6px;"><span class="stitleplain" data-i18n="roulette.heading1">ไข่ปริศนา</span> <span data-i18n="roulette.heading2">สุ่มร้าน</span></h1>
-               <p class="sdesc" style="font-size:.8rem;" data-i18n="roulette.desc">ตัดสินใจไม่ได้ว่าจะกินอะไรใช่ไหม? แตะไข่ 3 ครั้ง แล้วให้ ChimChim เปิดร้านจริงให้เลย</p>
             </div>
 
-            <div class="rmodes" id="rmodes" role="group" data-i18n-aria="roulette.modesLabel" aria-label="แบบการสุ่ม">
-               <button type="button" class="rmodebtn active" data-mode="like"><span class="rmico"><i class="fas fa-heart"></i></span><span data-i18n="roulette.modeLike">Eat What I Like</span></button>
-               <button type="button" class="rmodebtn" data-mode="opposite"><span class="rmico"><i class="fas fa-shuffle"></i></span><span data-i18n="roulette.modeOpposite">Try My Opposite</span></button>
-               <button type="button" class="rmodebtn" data-mode="mix"><span class="rmico"><i class="fas fa-dice"></i></span><span data-i18n="roulette.modeMix">Mix It Up</span></button>
-            </div>
-            <p class="rmodedesc" id="rmodeDesc"></p>
-            <div class="rmodenote" id="rmodeNote" role="status" hidden>
-               <span data-i18n="roulette.modeNeedsDna">โหมดนี้ใช้ Food DNA ของคุณ ตอนนี้เลยสุ่มแบบ “สุ่มมั่ว ๆ” ไปก่อน</span>
-               <button type="button" class="eggreclink" id="rmodeDnaBtn"><i class="fas fa-dna"></i><span data-i18n="roulette.doDna">ทำ Food DNA (30 วิ)</span></button>
-            </div>
-
+            <!-- หมวดหมู่ขึ้นมาอยู่ใต้หัวข้อ (แทนคำอธิบายหน้าเดิม) — เลือกหมวดแล้วไข่เปลี่ยนลายให้เห็นทันที -->
             <!-- หมวดหมู่ (ตัวเลือกเพิ่มเติม) — ไม่บังคับ ไม่เลือกอะไรก็สุ่มได้เลย (พับไว้เป็นค่าเริ่มต้น) -->
             <details class="rfilters" id="rFilters">
                <summary>
@@ -88,17 +75,6 @@
                   <button type="button" class="eggreclink rfclear" id="rfClear" hidden><i class="fas fa-rotate-left"></i><span data-i18n="roulette.filterClear">ล้างตัวเลือกทั้งหมด</span></button>
                </div>
             </details>
-            <div class="rpromptactive" id="rPromptActive" hidden>
-               <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
-               <div class="rpromptactive-text">
-                  <b data-i18n="roulette.promptActive">ใช้เงื่อนไขจาก Prompt</b>
-                  <span id="rPromptSummary"></span>
-                  <span class="rpromptactive-note" id="rPromptUnsupported" hidden></span>
-               </div>
-               <button type="button" class="rpromptclear" id="rPromptClear" data-i18n-title="roulette.promptClear" title="ล้างเงื่อนไขจาก Prompt"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-            </div>
-
-
 
             <!-- ไข่ปริศนา (แทนวงล้อเดิม) — แตะ 3 ครั้ง: ขยับ → ร้าว → เปิด แล้วเผยร้านจริงที่สุ่มตามโหมดที่เลือก
                  ใช้รูปไข่เดิม img/Dino/3.png สองชั้นซ้อนกัน ตัดครึ่งเป็นรอยหยัก (clip-path) ตอนเปิดถึงแยกออกจากกัน -->
@@ -148,6 +124,7 @@
                   <button type="button" class="eggbtn" id="eggBtn" aria-describedby="eggHint">
                      <span class="eggglow" aria-hidden="true"></span>
                      <span class="eggbody" aria-hidden="true">
+                        <span class="egghit"></span>
                         <img class="eggshell eggshell-bottom" src="img/Dino/3.png" alt="" draggable="false"/>
                         <img class="eggshell eggshell-top" src="img/Dino/3.png" alt="" draggable="false"/>
                         <svg class="eggcracks" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -171,6 +148,31 @@
             </div>
 
 
+            <!-- ปรับการสุ่ม (ไม่บังคับ) — อยู่ใต้ไข่ ให้ไข่เป็นสิ่งแรกที่เห็นและกดได้ทันที (ลดตัวเลือกก่อนถึงการกระทำหลัก) -->
+            <div class="rcontrols" id="rControls">
+               <p class="rcontrols-lbl" data-i18n="roulette.tuneLabel">ปรับการสุ่ม · ไม่เลือกก็สุ่มได้</p>
+               <div class="rmodes" id="rmodes" role="group" data-i18n-aria="roulette.modesLabel" aria-label="แบบการสุ่ม">
+                  <button type="button" class="rmodebtn active" data-mode="like"><span class="rmico"><i class="fas fa-heart"></i></span><span data-i18n="roulette.modeLike">Eat What I Like</span></button>
+                  <button type="button" class="rmodebtn" data-mode="opposite"><span class="rmico"><i class="fas fa-shuffle"></i></span><span data-i18n="roulette.modeOpposite">Try My Opposite</span></button>
+                  <button type="button" class="rmodebtn" data-mode="mix"><span class="rmico"><i class="fas fa-dice"></i></span><span data-i18n="roulette.modeMix">Mix It Up</span></button>
+               </div>
+               <p class="rmodedesc" id="rmodeDesc"></p>
+               <div class="rmodenote" id="rmodeNote" role="status" hidden>
+                  <span data-i18n="roulette.modeNeedsDna">โหมดนี้ใช้ Food DNA ของคุณ ตอนนี้เลยสุ่มแบบ “สุ่มมั่ว ๆ” ไปก่อน</span>
+                  <button type="button" class="eggreclink" id="rmodeDnaBtn"><i class="fas fa-dna"></i><span data-i18n="roulette.doDna">ทำ Food DNA (30 วิ)</span></button>
+               </div>
+
+               <div class="rpromptactive" id="rPromptActive" hidden>
+                  <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+                  <div class="rpromptactive-text">
+                     <b data-i18n="roulette.promptActive">ใช้เงื่อนไขจาก Prompt</b>
+                     <span id="rPromptSummary"></span>
+                     <span class="rpromptactive-note" id="rPromptUnsupported" hidden></span>
+                  </div>
+                  <button type="button" class="rpromptclear" id="rPromptClear" data-i18n-title="roulette.promptClear" title="ล้างเงื่อนไขจาก Prompt"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+               </div>
+            </div>
+
             <!-- ทางเลือกรอง: พิมพ์บอกไข่ (ใช้ Token) — ไม่พิมพ์ก็แตะไข่สุ่มได้ฟรีตามปกติ -->
             <div class="rordivider" aria-hidden="true"><span data-i18n="roulette.or">หรือ</span></div>
             <!-- Prompt (ใช้ Token) — ให้ AI แปลงคำพูดเป็นเงื่อนไขกรองร้านจริง ไม่พิมพ์ก็สุ่มพื้นฐานได้ฟรีเหมือนเดิม -->
@@ -178,7 +180,7 @@
                <label class="rprompt-lbl" for="rPromptInput"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><span data-i18n="roulette.promptLabel">วันนี้อยากกินอะไรเป็นพิเศษ?</span></label>
                <div class="rprompt-row">
                   <textarea class="rprompt-input" id="rPromptInput" rows="1" maxlength="200" data-i18n-ph="roulette.promptPlaceholder" placeholder="เช่น ไทย งบ 100 บาท"></textarea>
-                  <button type="submit" class="btn-red rprompt-btn" id="rPromptBtn"><i class="fas fa-egg" aria-hidden="true"></i><span id="rPromptBtnText">สุ่ม · 1 Token</span></button>
+                  <button type="submit" class="rprompt-btn rprompt-btn-secondary" id="rPromptBtn"><i class="fas fa-egg" aria-hidden="true"></i><span id="rPromptBtnText">สุ่ม · 1 Token</span></button>
                </div>
                <div class="rprompt-examples" id="rPromptExamples"></div>
                <p class="rprompt-cost" id="rPromptCost"></p>
@@ -252,14 +254,26 @@
             <form id="registerForm" class="apform" style="display:none;">
                <div class="aperr" id="registerErr"></div>
                <label class="flbl" for="registerName" data-i18n="auth.yourName">ชื่อของคุณ</label>
-               <input class="fctrl" type="text" id="registerName" placeholder="ชื่อ นามสกุล" autocomplete="name" required/>
+               <input class="fctrl" type="text" id="registerName" placeholder="ชื่อที่จะแสดงในแอป" autocomplete="name" required/>
                <label class="flbl" for="registerEmail" data-i18n="auth.email">อีเมล</label>
                <input class="fctrl" type="email" id="registerEmail" placeholder="you@email.com" autocomplete="email" required/>
                <label class="flbl" for="registerPassword" data-i18n="auth.password">รหัสผ่าน</label>
-               <input class="fctrl" type="password" id="registerPassword" placeholder="อย่างน้อย 4 ตัวอักษร" autocomplete="new-password" required/>
+               <input class="fctrl" type="password" id="registerPassword" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password" required/>
                <button type="submit" class="btn-red w-100 justify-content-center mt-2"><i class="fas fa-egg"></i><span data-i18n="auth.createAccount">สร้างบัญชี</span></button>
+               <p class="apconsent"><span data-i18n="auth.consentPre">การสมัครถือว่าคุณยอมรับ</span> <a href="terms.html" data-i18n="legal.terms">ข้อกำหนดการใช้งาน</a> <span data-i18n="auth.consentAnd">และ</span> <a href="privacy.html" data-i18n="legal.privacy">นโยบายความเป็นส่วนตัว</a></p>
                <p class="apnote"><span data-i18n="auth.haveAccount">มีบัญชีอยู่แล้ว?</span> <a href="#" data-switch="login" data-i18n="auth.loginLink">เข้าสู่ระบบ</a></p>
-               <p class="apdisclaimer"><i class="fas fa-circle-info me-1"></i><span data-i18n="auth.disclaimer">ระบบสมาชิกเวอร์ชันทดลอง ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</span></p>
+               <p class="apdisclaimer"><i class="fas fa-circle-info me-1"></i><span data-i18n="auth.disclaimer">ระบบสมาชิกเวอร์ชันทดลอง ฟีเจอร์อาจเปลี่ยนระหว่างพัฒนา</span></p>
+            </form>
+            <!-- ยืนยันอีเมลด้วยรหัส 6 หลัก — กรอกในหน้าต่างนี้เลย ไม่ต้องออกจากแอปไปกดลิงก์ในอีเมล -->
+            <form id="verifyForm" class="apform" style="display:none;" novalidate>
+               <div class="aperr" id="verifyErr" role="alert"></div>
+               <p class="apverify-lead"><span data-i18n="auth.codeSentTo">เราส่งรหัสยืนยันไปที่</span><br><b id="verifyEmailShow"></b></p>
+               <label class="flbl" for="verifyCode" data-i18n="auth.codeLabel">รหัสยืนยันจากอีเมล</label>
+               <input class="fctrl apcode" type="text" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="••••••" required/>
+               <button type="submit" class="btn-red w-100 justify-content-center mt-2" id="verifyBtn"><i class="fas fa-check" aria-hidden="true"></i><span data-i18n="auth.verifyBtn">ยืนยันและเข้าสู่ระบบ</span></button>
+               <p class="apnote"><button type="button" class="aplinkbtn" id="verifyResend"></button></p>
+               <p class="apnote"><a href="#" id="verifyChangeEmail" data-i18n="auth.changeEmail">ใช้อีเมลอื่น</a></p>
+               <p class="apdisclaimer"><i class="fas fa-circle-info me-1" aria-hidden="true"></i><span data-i18n="auth.codeSpamHint">ไม่เห็นอีเมล? ดูในโฟลเดอร์สแปมหรือจดหมายขยะ แล้วกดส่งรหัสใหม่ได้</span></p>
             </form>
          </div>
       </div>

@@ -14,13 +14,13 @@
       <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
       <meta name="description" content="ChimChim - รายละเอียดร้าน">
       <title>รายละเอียดร้าน - ChimChim</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
-      <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+      <link rel="stylesheet" href="css/chimchim-fonts.css"/>
       <link rel="stylesheet" href="css/all.min.css"/>
       <link rel="stylesheet" href="css/style.css" />
       <link rel="stylesheet" href="css/chimchim-refresh.css" />
+      <!-- ทรานซิชันการ์ด → หน้าร้าน: รอให้มี #rdImg ใน DOM ก่อนเฟรมแรก -->
+      <link rel="expect" href="#rdImg" blocking="render"/>
+      <script src="js/chimchim-vt.js"></script>
    </head>
    <body class="appshell">
       <div class="rdhero">
@@ -127,14 +127,26 @@
             <form id="registerForm" class="apform" style="display:none;">
                <div class="aperr" id="registerErr"></div>
                <label class="flbl" for="registerName" data-i18n="auth.yourName">ชื่อของคุณ</label>
-               <input class="fctrl" type="text" id="registerName" placeholder="ชื่อ นามสกุล" autocomplete="name" required/>
+               <input class="fctrl" type="text" id="registerName" placeholder="ชื่อที่จะแสดงในแอป" autocomplete="name" required/>
                <label class="flbl" for="registerEmail" data-i18n="auth.email">อีเมล</label>
                <input class="fctrl" type="email" id="registerEmail" placeholder="you@email.com" autocomplete="email" required/>
                <label class="flbl" for="registerPassword" data-i18n="auth.password">รหัสผ่าน</label>
-               <input class="fctrl" type="password" id="registerPassword" placeholder="อย่างน้อย 4 ตัวอักษร" autocomplete="new-password" required/>
+               <input class="fctrl" type="password" id="registerPassword" placeholder="อย่างน้อย 6 ตัวอักษร" autocomplete="new-password" required/>
                <button type="submit" class="btn-red w-100 justify-content-center mt-2"><i class="fas fa-egg"></i><span data-i18n="auth.createAccount">สร้างบัญชี</span></button>
+               <p class="apconsent"><span data-i18n="auth.consentPre">การสมัครถือว่าคุณยอมรับ</span> <a href="terms.html" data-i18n="legal.terms">ข้อกำหนดการใช้งาน</a> <span data-i18n="auth.consentAnd">และ</span> <a href="privacy.html" data-i18n="legal.privacy">นโยบายความเป็นส่วนตัว</a></p>
                <p class="apnote"><span data-i18n="auth.haveAccount">มีบัญชีอยู่แล้ว?</span> <a href="#" data-switch="login" data-i18n="auth.loginLink">เข้าสู่ระบบ</a></p>
-               <p class="apdisclaimer"><i class="fas fa-circle-info me-1"></i><span data-i18n="auth.disclaimer">ระบบสมาชิกเวอร์ชันทดลอง ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</span></p>
+               <p class="apdisclaimer"><i class="fas fa-circle-info me-1"></i><span data-i18n="auth.disclaimer">ระบบสมาชิกเวอร์ชันทดลอง ฟีเจอร์อาจเปลี่ยนระหว่างพัฒนา</span></p>
+            </form>
+            <!-- ยืนยันอีเมลด้วยรหัส 6 หลัก — กรอกในหน้าต่างนี้เลย ไม่ต้องออกจากแอปไปกดลิงก์ในอีเมล -->
+            <form id="verifyForm" class="apform" style="display:none;" novalidate>
+               <div class="aperr" id="verifyErr" role="alert"></div>
+               <p class="apverify-lead"><span data-i18n="auth.codeSentTo">เราส่งรหัสยืนยันไปที่</span><br><b id="verifyEmailShow"></b></p>
+               <label class="flbl" for="verifyCode" data-i18n="auth.codeLabel">รหัสยืนยันจากอีเมล</label>
+               <input class="fctrl apcode" type="text" id="verifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="••••••" required/>
+               <button type="submit" class="btn-red w-100 justify-content-center mt-2" id="verifyBtn"><i class="fas fa-check" aria-hidden="true"></i><span data-i18n="auth.verifyBtn">ยืนยันและเข้าสู่ระบบ</span></button>
+               <p class="apnote"><button type="button" class="aplinkbtn" id="verifyResend"></button></p>
+               <p class="apnote"><a href="#" id="verifyChangeEmail" data-i18n="auth.changeEmail">ใช้อีเมลอื่น</a></p>
+               <p class="apdisclaimer"><i class="fas fa-circle-info me-1" aria-hidden="true"></i><span data-i18n="auth.codeSpamHint">ไม่เห็นอีเมล? ดูในโฟลเดอร์สแปมหรือจดหมายขยะ แล้วกดส่งรหัสใหม่ได้</span></p>
             </form>
          </div>
       </div>

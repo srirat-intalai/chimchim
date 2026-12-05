@@ -125,10 +125,7 @@ body.appshell,
 }
 .homegreet-q span:last-child {
   display: block;
-  background: var(--rf-brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--rf-brand); /* เน้นด้วยสีเดียว ไม่ใช้ตัวหนังสือไล่สี */
 }
 
 /* ---- ช่องค้นหา: พื้นทึบอ่อน ไม่มีเงา โฟกัสแล้วค่อยลอยขึ้น ---- */
@@ -3685,24 +3682,23 @@ button.trendcatchip {
   top: calc(16px + var(--mh-h) - 50px);
   right: 10px;
 }
-/* ปุ่มบันทึกรูปไข่ มุมขวาบนของภาพ (แยกจากกรอบภาพที่กดเข้าร้าน) */
+/* ปุ่มบันทึกวงกลมธรรมดา มุมขวาบนของภาพ (แยกจากกรอบภาพที่กดเข้าร้าน) */
 .mhsave {
   position: absolute;
   top: 26px;
   right: 12px;
   z-index: 3;
   width: 44px;
-  height: 54px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border-radius: 50%;
   background: var(--rf-surface);
   color: var(--rf-ink);
   box-shadow: var(--rf-shadow-sm);
   font-size: 1.1rem;
   display: grid;
   place-items: center;
-  padding-top: 4px;
   cursor: pointer;
   transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s, color 0.18s;
 }
@@ -4101,6 +4097,22 @@ button.mhbadge {
   padding: 10px 16px;
   font-size: 0.82rem;
   white-space: nowrap;
+}
+.rprompt-btn-secondary {
+  border: 1px solid var(--rf-line);
+  border-radius: 999px;
+  background: var(--rf-surface);
+  color: var(--rf-ink);
+  box-shadow: var(--rf-shadow-sm);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.rprompt-btn-secondary:hover {
+  border-color: var(--rf-ink-2);
+  background: var(--rf-fill);
+  color: var(--rf-ink);
 }
 .rprompt-btn:disabled {
   opacity: 0.7;
@@ -5827,7 +5839,12 @@ body:not(.is-createshop) #shopGuestCard {
 /* ---- การ์ดผลออกมาจากไข่: ขอบเปลือกแตกด้านบนสีตามไข่ + ชื่อเมนูค่อย ๆ ลอยขึ้น ---- */
 .eggresult { --egg-tint: var(--rf-brand, #8656e0); }
 .eggresult[data-egg="soup"] { --egg-tint: #f2b632; }
-.eggresult[data-egg="japanese"] { --egg-tint: #e23838; }
+.eggresult[data-egg="japanese"] { --egg-tint: #e8605a; }
+.eggresult[data-egg="tamsang"] { --egg-tint: #cf6a3c; }
+.eggresult[data-egg="korean"] { --egg-tint: #b3263e; }
+.eggresult[data-egg="dessert"] { --egg-tint: #f08aab; }
+.eggresult[data-egg="drink"] { --egg-tint: #3aa6a8; }
+.eggresult[data-egg="healthy"] { --egg-tint: #5fae4e; }
 .eggresult[data-egg="thaiisan"] { --egg-tint: #ea522a; }
 .eggresult[data-egg="noodle"] { --egg-tint: #b9844f; }
 .eggresult[data-egg="fastfood"] { --egg-tint: #f2861f; }
@@ -5913,3 +5930,748 @@ body:not(.is-createshop) #shopGuestCard {
 .esw-btns .btn-red, .esw-again { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; }
 .esw-again { border: 1px solid var(--rf-line); border-radius: 999px; background: var(--rf-surface); color: var(--rf-ink); font: inherit; font-weight: 700; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .esw-art::before, .eggskinwin.is-in { animation: none; } }
+
+/* พื้นที่กดไข่ = เฉพาะตัวไข่ ไม่ใช่ทั้งกรอบสี่เหลี่ยมของปุ่ม
+   รูปไข่ทุกใบ (img/Dino/3.png, img/egg/*.webp) มีตัวไข่อยู่ราว ซ้าย-ขวา 23–77%, บน-ล่าง 19–78% ของรูป
+   ปุ่มไม่รับการกดเอง (pointer-events สืบทอดลงลูกทุกตัว) ยกเว้น .egghit ทรงไข่ที่ลอย/สั่นไปพร้อมตัวไข่
+   คีย์บอร์ด (Enter/Space) และโฟกัสยังเป็นของปุ่มตามเดิม */
+.eggbtn {
+  pointer-events: none;
+}
+.eggbtn .egghit {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 18%;
+  bottom: 20%;
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.eggbtn[aria-disabled="true"] .egghit {
+  cursor: default;
+}
+/* กรอบโฟกัส (คีย์บอร์ด/หลังแตะ) วาดรอบตัวไข่ ไม่ใช่วงกลมใหญ่รอบกรอบปุ่ม */
+.eggbtn:focus-visible {
+  outline: none;
+}
+.eggbtn:focus-visible .egghit {
+  outline: 3px solid var(--rf-brand);
+  outline-offset: 4px;
+}
+/* แสงวาบตอนไข่แตก ขยายไม่เกินตัวไข่ (เดิมขยายถึง 1.6 เท่า ล้นกรอบไข่ออกไปมาก) */
+@keyframes eggBurst {
+  0%, 20% { opacity: 0; transform: scale(0.4); }
+  55% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+/* ---- หน้าสุ่ม: ไข่ขึ้นก่อน ตัวเลือก (โหมด/หมวดหมู่) ย้ายลงใต้ไข่เป็นส่วน "ปรับการสุ่ม" ---- */
+.rcontrols {
+  margin: 4px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rf-line);
+}
+.rcontrols-lbl {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rf-ink-2);
+}
+.rcontrols .rmodedesc {
+  margin-bottom: 4px;
+}
+
+/* ---- หน้าแรก: ปุ่มชวนทำ Food DNA ใต้หัวข้อ "แนะนำสำหรับคุณ" (แทนป้ายลอยบนภาพ) ---- */
+.recdna {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: 2px 0 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--rf-line);
+  border-radius: 999px;
+  background: var(--rf-surface);
+  color: var(--rf-brand, #6a47d0);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.recdna:hover { border-color: var(--rf-brand, #6a47d0); }
+.recdna:focus-visible { outline: 3px solid var(--rf-brand, #6a47d0); outline-offset: 2px; }
+.recdna-chev { font-size: 0.7rem; opacity: 0.7; }
+
+/* ---- สร้าง/แก้ร้าน: แถบขั้นตอน 3 ขั้นเชื่อมด้วยเส้น (ติดบนจอระหว่างเลื่อน) + หัวข้อของแต่ละขั้นในฟอร์ม ---- */
+.shopsteps {
+  display: flex;
+  margin: 0 -4px 14px;
+  padding: 10px 4px 8px;
+  list-style: none;
+  background: var(--rf-surface, #fff);
+}
+.shopsteps li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+/* เส้นเชื่อมจากจุดของขั้นนี้ไปขั้นถัดไป */
+.shopsteps li + li::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--rf-line);
+}
+.shopsteps li:has(.is-done) + li::before { background: var(--rf-brand, #6a47d0); }
+.shopsteps button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--rf-ink-2);
+}
+.shopsteps .ss-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--rf-line);
+  background: var(--rf-surface, #fff);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.shopsteps .ss-dot i { display: none; font-size: 0.8rem; }
+.shopsteps .ss-lbl {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.shopsteps .is-current { color: var(--rf-ink); }
+.shopsteps .is-current .ss-dot { border-color: var(--rf-brand, #6a47d0); color: var(--rf-brand, #6a47d0); }
+.shopsteps .is-done .ss-dot { border-color: var(--rf-brand, #6a47d0); background: var(--rf-brand, #6a47d0); color: #fff; }
+.shopsteps .is-done .ss-num { display: none; }
+.shopsteps .is-done .ss-dot i { display: block; }
+.shopsteps button:focus-visible { outline: 3px solid var(--rf-brand, #6a47d0); outline-offset: 2px; border-radius: 12px; }
+.shopsec {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rf-line);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--rf-ink);
+  scroll-margin-top: 84px;
+}
+#shopSec1 { margin-top: 4px; padding-top: 0; border-top: 0; }
+.shopsec-n {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--rf-brand, #6a47d0);
+  color: #fff;
+  font-size: 0.8rem;
+}
+.shopuni-auto { margin: 6px 0 0; color: var(--rf-brand, #6a47d0); }
+
+/* ---- ทรานซิชันระหว่างหน้า (Cross-document View Transitions — js/chimchim-vt.js) ----
+   ภาพการ์ดร้าน → ภาพใหญ่หัวหน้าร้าน (และหดกลับตอนย้อน) · ทั้งหน้าจางเปลี่ยนเร็ว ๆ · แถบเมนูล่างอยู่นิ่ง
+   ขอลดการเคลื่อนไหว = ปิดทั้งหมด เปลี่ยนหน้าทันทีแบบเดิม · เบราว์เซอร์ไม่รองรับ = เปลี่ยนหน้าแบบเดิม */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+.appnav {
+  view-transition-name: app-nav;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+}
+::view-transition-group(shop-photo) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 50;
+}
+/* การ์ดกับหัวหน้าร้านสัดส่วนภาพต่างกัน — ครอปแทนการยืดภาพ */
+::view-transition-old(shop-photo),
+::view-transition-new(shop-photo) {
+  height: 100%;
+  object-fit: cover;
+  overflow: hidden;
+}
+::view-transition-group(app-nav) {
+  animation-duration: 0s;
+}
+
+/* ฟอร์มร้านทีละขั้น: ช่องของขั้นอื่นซ่อน · แถบปุ่ม ย้อนกลับ / ถัดไป (หรือบันทึกร้านในขั้นสุดท้าย) */
+#shopForm .is-offstep { display: none !important; }
+.shopsteps button:disabled { cursor: default; opacity: 0.55; }
+#shopSec1, #shopSec2, #shopSec3 { margin-top: 4px; padding-top: 0; border-top: 0; outline: none; }
+.shopnav {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.shopnav .shopnav-back {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.shopnav .shopnav-main {
+  flex: 1;
+  min-height: 48px;
+  gap: 8px;
+}
+
+/* ---- 10 คำแนะนำ UI/UX ----
+   6) สถานะที่เลือก: ไม่ใช้สีอย่างเดียว — ชิปที่เลือกอยู่มีเครื่องหมายถูกนำหน้า (หน้าสุ่ม/หมวดหน้าแรก/ตัวกรองหน้าติดตาม) */
+.rfchip[aria-pressed="true"]::before,
+.trendcatchip[aria-pressed="true"]::before,
+.filtbtn[aria-pressed="true"]::before {
+  content: "\f00c";
+  font-family: "Font Awesome 6 Pro";
+  font-weight: 900;
+  font-size: 0.75em;
+  margin-right: 2px;
+}
+/* 3) ข้อความบอกวิธีแก้ใต้ช่องที่ยังขาด (ฟอร์มสร้างร้าน) */
+.fixhint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #b8283e;
+}
+.fixhint i { margin-top: 2px; }
+[data-theme="dark"] .fixhint { color: #ff8a8a; }
+/* 9) ขั้นที่ยังไปไม่ได้: จางลงแต่ยังกดได้ (กดแล้วบอกว่าต้องทำขั้นไหนให้ครบก่อน) */
+.shopsteps button.is-locked { opacity: 0.55; }
+/* 7) ปุ่มลบบันทึกไดอารี่แยกไปซ้ายสุด ห่างจาก แก้ไข/ปิด (กันกดพลาด — ยังมีกล่องยืนยันก่อนลบเหมือนเดิม) */
+.jsheet-foot .jbtn-danger { order: -1; }
+/* 10) ข้อความยาวอ่านง่าย: ไม่เกินราว 65 ตัวอักษรต่อบรรทัดบนจอกว้าง */
+.rddesc,
+.pvcap,
+.jdetail-note {
+  max-width: 65ch;
+  line-height: 1.6;
+}
+.feedcap,
+.ppostcap {
+  max-width: 65ch;
+}
+/* ตัวกรองหน้าติดตาม: ไอคอน ร้าน/นักชิม/ที่ติดตาม — ปุ่มที่เลือกอยู่แสดงเครื่องหมายถูกแทนไอคอน */
+.filtbtn[data-filter] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.filtbtn[aria-pressed="true"] > i { display: none; }
+
+/* ---- หน้านโยบายความเป็นส่วนตัว / ข้อกำหนดการใช้งาน (privacy.html, terms.html) ---- */
+.legal {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+  color: var(--rf-ink);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.legal p,
+.legal li { max-width: 65ch; }
+.legal h2 {
+  margin: 28px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.legal h3 {
+  margin: 16px 0 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.legal ul { padding-left: 1.2em; margin: 0 0 8px; }
+.legal li { margin-bottom: 6px; }
+.legal a { color: var(--rf-brand, #6a47d0); text-decoration: underline; }
+.legal-meta { color: var(--rf-ink-2); font-size: 0.85rem; }
+.legal-links { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rf-line); }
+/* ช่องที่ทีมต้องกรอกเอง — เด่นให้เห็นว่ายังไม่ได้ใส่ */
+.legalfill {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fff1b8;
+  color: #5c4500;
+}
+/* ข้อความยินยอมใต้ฟอร์มสมัคร + การ์ดลิงก์ในหน้าตั้งค่า */
+.apconsent {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--rf-ink-2);
+  text-align: center;
+}
+.apconsent a,
+.legalcard a { color: var(--rf-brand, #6a47d0); text-decoration: underline; }
+.legalcard .legalcard-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; }
+/* ป้ายบอกว่าโพสต์ของร้านตั้งต้นเป็นโพสต์ตัวอย่างโดยทีม (หน้าโปรไฟล์ร้าน) */
+.seednote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rf-surface-2, #f3f1f7);
+  color: var(--rf-ink-2);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.seednote i { margin-top: 2px; }
+
+/* ---- ขั้นยืนยันอีเมลด้วยรหัส (ในหน้าต่างสมัคร/เข้าสู่ระบบ) ---- */
+.apverify-lead {
+  margin: 4px 0 14px;
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--rf-ink-2);
+}
+.apverify-lead b { color: var(--rf-ink); word-break: break-all; }
+.apcode {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  font-variant-numeric: tabular-nums;
+}
+.aplinkbtn {
+  padding: 8px 4px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--rf-brand, #6a47d0);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.aplinkbtn:disabled { color: var(--rf-ink-2); text-decoration: none; cursor: default; }
+
+/* ---- รหัสผ่าน: ปุ่มโชว์/ซ่อน · ขอบวิ่งรอบช่องตามความแข็งแรง (ปิดวง = แข็งแรง) · รายการเงื่อนไขใต้ช่อง ---- */
+@property --pw {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.pwwrap {
+  position: relative;
+}
+.pwwrap .fctrl {
+  padding-right: 52px;
+}
+.pweye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rf-ink-2);
+  cursor: pointer;
+}
+.pweye:hover { color: var(--rf-ink); }
+.pweye:focus-visible { outline: 3px solid var(--rf-brand, #6a47d0); outline-offset: -3px; }
+/* ขอบวงแหวน: พื้นหลังไล่สีแบบวงกลมรอบช่อง ค่อย ๆ เติมตาม --pw (0–100) เห็นเป็นเส้นขอบหนา 3px รอบช่อง */
+.pwring {
+  padding: 3px;
+  border-radius: 16px;
+  background: conic-gradient(from 0deg, var(--pw-color, var(--rf-brand, #6a47d0)) calc(var(--pw) * 1%), transparent 0);
+  transition: --pw 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pwring.is-ok { --pw-color: var(--rf-brand, #6a47d0); }
+.pwring.is-strong { --pw-color: #2f9e5b; }
+.pwring .fctrl { border-color: var(--rf-line, #eee); }
+.pwrules {
+  list-style: none;
+  margin: 8px 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--rf-ink-2);
+}
+.pwrules li { display: flex; align-items: flex-start; gap: 7px; }
+.pwrules li i { margin-top: 2px; font-size: 0.8rem; opacity: 0.5; }
+.pwrules li.is-ok { color: #2f7d4f; }
+.pwrules li.is-ok i { opacity: 1; color: #2f9e5b; }
+.pwrules li.is-bad { color: #b8283e; }
+.pwrules li.is-bad i { opacity: 1; color: #b8283e; }
+[data-theme="dark"] .pwrules li.is-ok { color: #7ed6a2; }
+[data-theme="dark"] .pwrules li.is-bad { color: #ff8a8a; }
+/* น้องไดโนมุดกลับเข้าไข่ตอนโชว์รหัส (สลับภาพ) — เด้งนิดหนึ่งตอนสลับ */
+.apdino.is-hop { animation: apdino-hop 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes apdino-hop {
+  0% { transform: scale(0.86, 1.1); }
+  55% { transform: scale(1.06, 0.94); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apdino.is-hop { animation: none; }
+  .pwring { transition: none; }
+}
+/* ช่องในฟอร์มเข้าสู่ระบบมีระยะบน 8px — ย้ายไปไว้นอกกรอบวงแหวน ไม่ให้เห็นเป็นแถบหนาด้านบน */
+.apform .pwwrap { margin-top: 8px; }
+.apform .pwwrap .fctrl { margin-top: 0; }
+/* หน้าที่ไม่ได้โหลด Bootstrap (เช่น หน้าสุ่ม) — ปุ่มในฟอร์มเข้าสู่ระบบ/สมัครยังเต็มความกว้าง */
+.apform .w-100 { width: 100%; }
+
+/* ปุ่มลัดสแกนคิวอาร์ร้านในช่องค้นหาหน้าแรก (ขวาสุดของช่อง) — ใช้บ่อยตอนอยู่ที่ร้าน */
+.searchwrap .homesearch { padding-right: 58px; }
+.homeqr {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--rf-brand, #6a47d0);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.homeqr:hover { background: var(--rf-surface-2, #f3f1f7); }
+.homeqr:focus-visible { outline: 3px solid var(--rf-brand, #6a47d0); outline-offset: 2px; }
+
+/* ---- พื้นหลังหน้าต่างเด้ง (Staging): หรี่เท่ากันทุกหน้าต่าง ให้สายตาอยู่ที่หน้าต่าง ----
+   เดิม 0.45–0.6 ต่างโทนกัน → ใช้ค่าเดียว · ตัวสแกนคิวอาร์ตั้งใจมืดกว่า (0.7) ให้ภาพกล้องเด่น ไม่เปลี่ยน */
+:root { --rf-scrim: rgba(20, 15, 32, 0.55); }
+.tkdlg::backdrop,
+.coindlg::backdrop,
+.skindlg::backdrop,
+.jsheet::backdrop { background: var(--rf-scrim); }
+#authPop,
+#shopDetailPop,
+#recommendPop,
+#reportPopModal { background: var(--rf-scrim); }
+
+/* ---- พื้นที่กดอย่างน้อย 44×44px (ขนาดนิ้ว) โดยหน้าตาปุ่มไม่เปลี่ยน ----
+   ปุ่มเหล่านี้สูง 28–42px ตามดีไซน์ — เพิ่มพื้นที่กดล่องหน (::after) ให้ใหญ่อย่างน้อย 44px รอบตัวปุ่ม
+   ใช้กับ: ปุ่ม Follow · ตัวกรองหน้าติดตาม · แท็บหน้าร้าน · ปุ่มบนภาพหน้าร้าน · ปุ่มเลือกพื้นที่ · ชิปหน้าสุ่ม/หมวดหน้าแรก
+   · ปุ่มแถบขอตำแหน่ง · การ์ดเลเวล/ชื่อในโปรไฟล์ · ปุ่มเลื่อนไดอารี่ล่าสุด */
+/* ปุ่มบนภาพหน้าร้าน (.rdhero*) วางแบบ absolute อยู่แล้ว — ไม่เปลี่ยน position (ไม่งั้นหลุดจากตำแหน่งบนภาพ) */
+.followbtn,
+.filtbtn,
+.rdtab,
+.areabtn,
+.rfchip,
+.trendcatchip,
+.locationpromptbtn,
+.locationpromptclose,
+.lvlcard,
+.profswitchbtn,
+.jlatest-nav,
+.mhdots button {
+  position: relative;
+}
+.followbtn::after,
+.filtbtn::after,
+.rdtab::after,
+.rdherosave::after,
+.rdherobookmark::after,
+.rdheroshare::after,
+.rdheroreport::after,
+.areabtn::after,
+.rfchip::after,
+.trendcatchip::after,
+.locationpromptbtn::after,
+.locationpromptclose::after,
+.lvlcard::after,
+.profswitchbtn::after,
+.jlatest-nav::after,
+.mhdots button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+
+/* =====================================================================
+   หน้าแรก: นำด้วย "ร้านใกล้ ม. ตอนนี้" (ผลวิจารณ์ 2026-12-04)
+   ===================================================================== */
+/* หัวข้อส่วนหลักของหน้า = จุดเด่นที่สุด (ใหญ่กว่าหัวข้อส่วนอื่น) · หมวดที่กรองอยู่ต่อท้ายเป็นสีแบรนด์ */
+.rowtitle.neartitle {
+  font-size: 1.45rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.neartitle-cat { color: var(--rf-brand); font-weight: 700; }
+/* คำอธิบายใต้หัวข้อ: 14px อ่านภาษาไทยที่มีวรรณยุกต์ได้สบาย (เดิม 12px) */
+.rowsub,
+[data-theme="dark"] .rowsub {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.feedcap { font-size: 0.9rem; line-height: 1.5; }
+
+/* รายการร้านใกล้ใต้ภาพเด่น — แถวมีเส้นคั่น (ไม่ใช่การ์ด) เทียบราคา/ระยะในคอลัมน์ขวาที่ตรงกัน */
+.nearlist {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rf-line);
+}
+.nearrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--rf-line);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.nearrow:hover { background: var(--rf-fill); }
+.nearrow:focus-visible { outline: 2px solid var(--rf-brand); outline-offset: 2px; border-radius: 12px; }
+.nearrow-img {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--rf-fill);
+}
+.nearrow-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nearrow-text b,
+.nearrow-menu {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nearrow-text b { font-size: 0.95rem; color: var(--rf-ink); }
+.nearrow-menu { font-size: 0.82rem; color: var(--rf-ink-2); }
+.nearrow-meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nearrow-price { font-size: 0.9rem; color: var(--rf-ink); }
+.nearrow-dist { font-size: 0.76rem; color: var(--rf-ink-2); }
+.nearall {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--rf-brand);
+  text-decoration: none;
+}
+.nearall i { font-size: 0.7rem; }
+
+/* ทางลัดสุ่มร้าน: แถวบรรทัดเดียวพื้นอ่อน ท้ายรายการ (เดิมเป็นแถบดำเด่นที่สุดในหน้า) */
+.aipromo.randompromo {
+  margin-top: 14px;
+  padding: 10px 12px;
+  min-height: 56px;
+  background: var(--rf-fill);
+  border: 1px solid var(--rf-line);
+  box-shadow: none;
+}
+.randompromo .aipromo-tit { color: var(--rf-ink); font-size: 0.9rem; }
+.randompromo .aipromo-sub { display: none; }
+.randompromo .aipromo-dino {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  background: var(--rf-surface);
+}
+.randompromo .aipromo-go {
+  background: transparent;
+  color: var(--rf-brand);
+}
+
+/* ชิปหมวดที่เลือกอยู่: มี × บอกว่าแตะอีกครั้งเพื่อเลิกกรอง (แทนเครื่องหมายถูก) */
+.trendcatchip[aria-pressed="true"]::before { content: none; }
+.trendcatx { display: none; margin-left: 2px; font-size: 0.8em; opacity: 0.8; }
+.trendcatchip[aria-pressed="true"] .trendcatx { display: inline-block; }
+
+/* ช่องค้นหาที่ติดด้านบน: มีพื้นรองหลัง เนื้อหาไม่โผล่ทะลุตอนเลื่อน · โฟกัสแล้วเห็นกรอบชัด */
+.searchwrap,
+[data-theme="dark"] .searchwrap { background: var(--rf-bg); }
+.homesearch:focus-within { outline: 2px solid var(--rf-brand); outline-offset: 2px; }
+
+/* แถบขอตำแหน่ง: คำอธิบายโชว์บนมือถือด้วย · ขอไม่สำเร็จ = บอกวิธีแก้เต็มบรรทัดในแถบ */
+.locationprompt { flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .locationpromptdesc { display: block; font-size: 0.76rem; }
+}
+.locationprompterr {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #b8283e;
+}
+[data-theme="dark"] .locationprompterr { color: #ff8a8a; }
+
+/* ฟีด: ป้าย "ตัวอย่าง" ข้างชื่อร้าน + หมายเหตุครั้งเดียวเหนือฟีด */
+.feedseedtag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--rf-fill);
+  color: var(--rf-ink-2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.feedseednote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -6px 0 12px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--rf-ink-2);
+}
+.feedseednote i { margin-top: 3px; }
+
+/* ข้อความที่เลือก (ไฮไลต์) ใช้สีแบรนด์ ไม่ใช่สีน้ำเงินของเบราว์เซอร์ */
+::selection { background: var(--rf-brand-tint); color: var(--rf-ink); }
+/* คำทักทายเป็นบรรทัดเดียว (หัวข้อ "ใกล้ ม. ตอนนี้" เป็นจุดเด่นแทน) · ภาพเด่นเตี้ยลงนิด (3:5) ให้ชื่อร้านใต้ภาพพ้นแถบเมนูล่างในจอแรก */
+.homegreet-q { font-size: 1.3rem; }
+.homegreet-q span:last-child { display: inline; }
+.matchhero { --mh-h: calc(var(--mh-w) * 3 / 5); }
+/* จอกว้าง (คอลัมน์ถึง 640px): ภาพเด่นสูงไม่เกิน 300px ชื่อร้านใต้ภาพยังอยู่ในจอแรก — มือถือ (≤500px) สูงไม่ถึงอยู่แล้ว ไม่เปลี่ยน */
+.matchhero { --mh-h: min(calc(var(--mh-w) * 3 / 5), 300px); }
+
+/* ===== quieter (หน้าแรก): ลดเงา/แสงเรือง/ไล่สีที่ไม่ได้ช่วยงาน — คงไข่ม่วง ไดโน และสีเน้นไว้ =====
+   หลักคือ ม่วงมีที่เดียวที่ "ดัง" (ไข่กลางแถบล่าง) · ที่เหลือเป็นสีทึบ เงาบางหรือไม่มี */
+/* ไข่กลางแถบล่าง: เลิกแสงม่วงเรืองใต้ไข่ ใช้เงาเทาบาง ๆ แทน (วงขอบสีแถบที่ดูเหมือนเจาะแถบคงไว้) */
+.appnav .ancenter i,
+.appnav .ancenter:hover i,
+.appnav .ancenter.active i {
+  box-shadow: 0 0 0 5px var(--rf-ink-deep), 0 6px 12px -6px rgba(17, 17, 26, 0.45);
+}
+.appnav .ancenter[aria-current="page"] i {
+  box-shadow: 0 0 0 5px var(--rf-ink-deep), 0 0 0 7px rgba(201, 184, 255, 0.5), 0 6px 12px -6px rgba(17, 17, 26, 0.45);
+}
+[data-theme="dark"] .appnav .ancenter i,
+[data-theme="dark"] .appnav .ancenter:hover i {
+  box-shadow: 0 0 0 5px #2a2535, 0 6px 12px -6px rgba(0, 0, 0, 0.6);
+}
+[data-theme="dark"] .appnav .ancenter[aria-current="page"] i {
+  box-shadow: 0 0 0 5px #2a2535, 0 0 0 7px rgba(201, 184, 255, 0.4), 0 6px 12px -6px rgba(0, 0, 0, 0.6);
+}
+/* ปุ่มเข้าสู่ระบบมุมบน: สีม่วงทึบ ไม่ไล่สี ไม่เรือง */
+#loginBtn.apptop-loginbtn {
+  background: var(--rf-brand);
+  box-shadow: none;
+}
+/* ชิปหมวดที่เลือกอยู่: สีเข้มทึบ ไม่มีเงาลอย (สีก็บอกแล้วว่าเลือกอยู่) */
+.trendcatchip.active,
+.filtbtn.active,
+.filtbtn:hover {
+  background: var(--rf-ink);
+  box-shadow: none;
+}
+.trendcatchip.active .trendcaticon {
+  transform: none;
+}
+/* ภาพเด่น: เอาแผ่นการ์ดซ้อนด้านหลังออก (ตกแต่งล้วน) · เงาบางลง */
+.mhring {
+  display: none;
+}
+.mhcirclewrap {
+  box-shadow: var(--rf-shadow-sm);
+}
+/* การ์ดฟีด: มีเส้นขอบอยู่แล้ว ไม่ต้องลอยด้วยเงา */
+.feeditem {
+  box-shadow: none;
+}
+/* โทเคน --rf-glow (ปุ่มม่วงหลักทั้งแอป): จากแสงม่วงเรืองใต้ปุ่ม → เงาเทาบาง ๆ ตัวปุ่มยังม่วงเหมือนเดิม */
+:root {
+  --rf-glow: 0 1px 2px rgba(17, 17, 26, 0.08), 0 6px 14px -8px rgba(17, 17, 26, 0.35);
+}
+[data-theme="dark"] {
+  --rf-glow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* ===== polish (หน้าแรก + ป๊อปอัปเข้าสู่ระบบที่ใช้ร่วมกันทุกหน้า): ตัวหนังสือให้ผ่าน WCAG AA ทั้งธีมสว่างและมืด ===== */
+/* ปุ่มเข้าสู่ระบบมุมบน: ธีมมืดใช้ม่วงเข้มเดิม (#6842b5) — ม่วงอ่อนของธีมมืดกับตัวหนังสือขาวได้แค่ 3.3:1 */
+[data-theme="dark"] #loginBtn.apptop-loginbtn {
+  background: #6842b5;
+}
+/* แท็บที่ไม่ได้เลือก + "ยังไม่มีบัญชี?": จากเทา #888 (3.2:1) → สีตัวหนังสือรองของแอป */
+.aptab,
+.apnote {
+  color: var(--rf-ink-2);
+}
+/* ธีมมืด: ลิงก์/แท็บที่เลือกใช้ม่วงอ่อนของธีมมืด (5:1) แทนม่วงกลางที่ได้ 4.2:1 */
+[data-theme="dark"] .aptab.active,
+[data-theme="dark"] .apnote a {
+  color: var(--rf-brand);
+}
+/* ช่องค้นหาที่ติดด้านบน: ปิดช่อง 3px ใต้แถบบน (หัวสูง 70px) และขอบซ้าย/ขวา 12px ที่ภาพเด่นโผล่ทะลุตอนเลื่อน
+   ตอนยังไม่เลื่อน ช่องค้นหาอยู่ตำแหน่งเดิม (padding กับ margin ชดเชยกัน) */
+.searchwrap {
+  top: 70px;
+  padding-top: 11px;
+  margin-top: -11px;
+  box-shadow: -12px 0 0 var(--rf-bg), 12px 0 0 var(--rf-bg);
+}
+/* ธีมมืด: ไอคอนหมุดในแถบขอตำแหน่งเป็นสีขาวบนพื้นสว่าง (มองไม่เห็น) → ใช้สีพื้นหลังเข้มตามคู่สีของแอป */
+[data-theme="dark"] .locationprompticon {
+  color: var(--rf-bg);
+}

@@ -6247,7 +6247,7 @@ body:not(.is-createshop) #shopGuestCard {
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--rf-surface-2, #f3f1f7);
+  background: var(--rf-fill);
   color: var(--rf-ink-2);
   font-size: 0.82rem;
   line-height: 1.45;
@@ -6372,7 +6372,7 @@ body:not(.is-createshop) #shopGuestCard {
   font-size: 1.15rem;
   text-decoration: none;
 }
-.homeqr:hover { background: var(--rf-surface-2, #f3f1f7); }
+.homeqr:hover { background: var(--rf-fill); }
 .homeqr:focus-visible { outline: 3px solid var(--rf-brand, #6a47d0); outline-offset: 2px; }
 
 /* ---- พื้นหลังหน้าต่างเด้ง (Staging): หรี่เท่ากันทุกหน้าต่าง ให้สายตาอยู่ที่หน้าต่าง ----

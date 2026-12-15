@@ -230,7 +230,8 @@ function ppuRenderCover(entries) {
 }
 function ppuSetLocation(text) {
 	var el = document.getElementById("ppuLoc");
-	el.querySelector("span").textContent = text || "";
+	// ตัวเลขกับหน่วยระยะทางไม่แยกบรรทัด ("970" / "ม." บนจอแคบ) — ใช้ช่องว่างไม่ตัดบรรทัด
+	el.querySelector("span").textContent = (text || "").replace(/(\d) (ม\.|กม\.|m\b|km\b)/g, "$1\u00a0$2");
 	el.hidden = !text;
 }
 // มหาวิทยาลัย (SQL Phase 6) — แยก query เผื่อยังไม่รัน SQL จะได้ไม่ทำให้ส่วนอื่นพัง
@@ -672,7 +673,7 @@ function ppuSetText(el, key) {
 }
 // การ์ดโพสต์ร้านแบบกริดโปรไฟล์ TikTok: รูปแนวตั้ง 3:4 เต็มช่อง ไม่มีข้อความใต้รูป
 // มุมล่างซ้าย = ยอดถูกใจจริงของโพสต์ (ดึงจาก Supabase ทีละชุด) / มุมขวาบน = มีหลายรูป / โพสต์ข้อความล้วนแสดงข้อความในช่อง
-function ppuPostCard(p, poster) {
+function ppuPostCard(p, poster, idx, total) {
 	var images = typeof getPostImages === "function" ? getPostImages(p) : (p.images && p.images.length ? p.images : [p.img]);
 	images = (images || []).filter(Boolean);
 	var li = document.createElement("li");
@@ -688,7 +689,13 @@ function ppuPostCard(p, poster) {
 	var likesEl = li.querySelector(".ppu-post-likes b");
 	likesEl.textContent = formatLikeCount(getPostLikeCount(p.id));
 	if (typeof queuePostLikeCountFetch === "function") queuePostLikeCountFetch(p.id, likesEl);
-	btn.setAttribute("aria-label", (p.caption || poster.name) + (images.length > 1 ? " · " + t("common.photoCount").replace("{n}", images.length) : ""));
+	// ชื่อปุ่มต้องแยกโพสต์ออกจากกันได้: โพสต์ตัวอย่างทุกอันใช้แคปชันเดียวกัน (ป้ายบอกไว้เหนือกริดแล้ว)
+	// จึงใช้ชื่อร้านแทนแคปชันนั้น + ลำดับ "โพสต์ที่ i จาก n" ให้โปรแกรมอ่านจออ่านไม่ซ้ำกัน
+	var isSeedCaption = typeof SEED_POST_NOTE !== "undefined" && p.caption === SEED_POST_NOTE;
+	var label = (p.caption && !isSeedCaption ? p.caption : poster.name);
+	if (typeof idx === "number" && total > 1) label += " · " + t("publicprofile.postN").replace("{i}", idx + 1).replace("{n}", total);
+	if (images.length > 1) label += " · " + t("common.photoCount").replace("{n}", images.length);
+	btn.setAttribute("aria-label", label);
 	btn.addEventListener("click", function() {
 		openPostView({ id: p.id, images: images, caption: p.caption, posterName: poster.name, posterColor: poster.color, posterId: p.userId || null });
 	});
@@ -737,6 +744,19 @@ function ppRenderShopShowcase(o) {
 	bioEl.textContent = bio;
 	bioEl.hidden = !bio;
 	if (menu && menu.มหาลัย) ppuSetLocation(menu.มหาลัย + (menu.ระยะทาง ? " · " + distanceText(menu.ระยะทาง) : ""));
+	// ปุ่มนำทางในการ์ดโปรไฟล์ร้าน (เดิมมีแค่ปุ่มแผนที่ในแท็บเกี่ยวกับ): เปิด Google Maps โหมดนำทาง
+	// ร้านที่ปักหมุดไว้ = ใช้พิกัดจริง · ไม่มีพิกัด = ให้ Maps หาจากชื่อร้าน + มหาลัย (แบบเดียวกับปุ่มแผนที่)
+	var nav = document.getElementById("ppuNav");
+	if (nav) {
+		var pin = menu && menu.พิกัด;
+		var dest = pin && typeof pin.lat === "number" && typeof pin.lng === "number"
+			? pin.lat + "," + pin.lng
+			: o.name + (menu && menu.มหาลัย ? " ใกล้ " + menu.มหาลัย : "");
+		nav.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest);
+		nav.setAttribute("aria-label", t("publicprofile.navAria").replace("{name}", o.name));
+		nav.hidden = false;
+		if (!(menu && menu.มหาลัย)) ppuSetLocation(" ");
+	}
 	var chipBox = document.getElementById("ppuChips");
 	(menu && menu.แท็ก || []).slice(0, 3).forEach(function(tag) {
 		var chip = document.createElement("span");
@@ -775,7 +795,7 @@ function ppRenderShopShowcase(o) {
 		return tb - ta;
 	});
 	var grid = document.getElementById("ppDiaryList");
-	posts.forEach(function(p) { grid.appendChild(ppuPostCard(p, { name: o.name, color: o.posterColor })); });
+	posts.forEach(function(p, i) { grid.appendChild(ppuPostCard(p, { name: o.name, color: o.posterColor }, i, posts.length)); });
 	grid.hidden = !posts.length;
 	// ร้านตั้งต้น (เพจร้าน BU) — โพสต์ทั้งหมดทีมทำเป็นตัวอย่าง ร้านไม่ได้โพสต์เอง: บอกตรง ๆ เหนือรูปโพสต์
 	if (o.seedPosts && posts.length) {
@@ -865,11 +885,25 @@ function ppRenderShopShowcase(o) {
 	ppuLoadShopReviews(o.shopId);
 }
 
+// ไม่พบโปรไฟล์ (ลิงก์ผิด/ถูกลบ/ข้ามอุปกรณ์แล้วหาไม่เจอ): บอกตรง ๆ พร้อมทางกลับ — สีตัวหนังสือตามธีม (เดิม #999 บนพื้นครีมอ่านยาก)
+function ppShowNotFound() {
+	var box = document.getElementById("ppContent");
+	box.hidden = false;
+	box.innerHTML =
+		'<div class="ppnotfound" role="status">' +
+			'<img src="img/Dino/1.png" alt="" width="96" height="96" loading="lazy"/>' +
+			'<p></p>' +
+			'<a class="jbtn jbtn-quiet" href="home.html"><i class="fas fa-house" aria-hidden="true"></i><span></span></a>' +
+		'</div>';
+	box.querySelector("p").textContent = t("common.profileNotFound");
+	box.querySelector("a span").textContent = t("common.backHome");
+}
+
 if (ppIsBuShop) {
 	var buId = ppUid.slice("bu-".length);
 	var buShop = หาเพจร้านBUจากId(buId);
 	if (!buShop) {
-		document.getElementById("ppContent").innerHTML = '<p style="text-align:center;padding:60px 20px;color:#999;">' + t("common.profileNotFound") + '</p>';
+		ppShowNotFound();
 	} else {
 		ppRenderShopShowcase({ seedPosts: true, followId: ppUid, name: buShop.name, avatar: buShop.avatar, cover: buShop.cover || null, cat: buShop.cat, bio: buShop.bio, posts: buShop.posts, shopId: buShop.menuId, levelKey: "publicprofile.buShopLevel", posterColor: "var(--avatar-grad, linear-gradient(135deg, #4a4852, #1f1e24))" });
 	}
@@ -877,7 +911,7 @@ if (ppIsBuShop) {
 	var pageId = ppUid.slice("page-".length);
 	var page = getPageById(pageId);
 	if (!page) {
-		document.getElementById("ppContent").innerHTML = '<p style="text-align:center;padding:60px 20px;color:#999;">' + t("common.profileNotFound") + '</p>';
+		ppShowNotFound();
 	} else {
 		ppRenderShopShowcase({ followId: page.id, name: page.name, avatar: page.avatar, cover: page.cover || null, cat: page.cat, bio: page.bio, posts: getPostsByPage(page.id), shopId: page.numId || null, ownerId: page.ownerId, levelKey: "publicprofile.pageLevel", posterColor: "var(--cream2)" });
 	}
@@ -934,17 +968,17 @@ if (ppIsBuShop) {
 		sbClient.from("profiles").select("id, name, bio, avatar_url").eq("id", ppUid).single().then(function(res) {
 			document.getElementById("ppSkeleton").hidden = true;
 			document.getElementById("ppContent").hidden = false;
-			if (res.error || !res.data) {
-				document.getElementById("ppContent").innerHTML = '<p style="text-align:center;padding:60px 20px;color:#999;">' + t("common.profileNotFound") + '</p>';
+			if (res.error || !res.data || !res.data.id) {
+				ppShowNotFound();
 				return;
 			}
 			renderRealUserProfile({ id: res.data.id, name: res.data.name, bio: res.data.bio, avatar: res.data.avatar_url });
 		}).catch(function() {
 			document.getElementById("ppSkeleton").hidden = true;
 			document.getElementById("ppContent").hidden = false;
-			document.getElementById("ppContent").innerHTML = '<p style="text-align:center;padding:60px 20px;color:#999;">' + t("common.profileNotFound") + '</p>';
+			ppShowNotFound();
 		});
 	} else {
-		document.getElementById("ppContent").innerHTML = '<p style="text-align:center;padding:60px 20px;color:#999;">' + t("common.profileNotFound") + '</p>';
+		ppShowNotFound();
 	}
 }

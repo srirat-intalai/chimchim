@@ -89,10 +89,27 @@ function shareLink(url, title, copiedMsg) {
 	}
 	copyLink();
 	function copyLink() {
-		if (!navigator.clipboard || !navigator.clipboard.writeText) { showToast(t("common.shareFailed")); return; }
+		if (!navigator.clipboard || !navigator.clipboard.writeText) { legacyCopy(); return; }
 		navigator.clipboard.writeText(url).then(function() {
 			showToast(copiedMsg || t("common.linkCopied"));
-		}, function() { showToast(t("common.shareFailed")); });
+		}, legacyCopy);
+	}
+	// สำรอง: เบราว์เซอร์เก่า/หน้าที่ไม่ใช่ https ไม่มี Clipboard API — คัดลอกผ่านช่องข้อความชั่วคราว
+	// ทำไม่ได้จริง ๆ ค่อยบอกให้คัดลอกจากแถบที่อยู่
+	function legacyCopy() {
+		var ok = false;
+		try {
+			var ta = document.createElement("textarea");
+			ta.value = url;
+			ta.setAttribute("readonly", "");
+			ta.style.position = "fixed";
+			ta.style.top = "-1000px";
+			document.body.appendChild(ta);
+			ta.select();
+			ok = document.execCommand && document.execCommand("copy");
+			document.body.removeChild(ta);
+		} catch (e) { ok = false; }
+		showToast(ok ? (copiedMsg || t("common.linkCopied")) : t("common.shareFailed"));
 	}
 }
 

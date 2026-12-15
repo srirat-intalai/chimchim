@@ -54,6 +54,8 @@
                <div class="ppu-avatar" id="ppuAvatar" aria-hidden="true"></div>
                <div class="ppu-actions">
                   <button type="button" class="jbtn jbtn-primary ppu-follow" id="ppuFollow" hidden></button>
+                  <!-- นำทางไปร้าน (เฉพาะโปรไฟล์ร้าน) — กว้างเท่าปุ่มติดตาม -->
+                  <a class="jbtn ppu-navbtn" id="ppuNav" target="_blank" rel="noopener" hidden><i class="fas fa-diamond-turn-right" aria-hidden="true"></i><span data-i18n="publicprofile.navBtn">นำทาง</span></a>
                   <button type="button" class="jicon ppu-share" id="ppuShare" data-i18n-aria="publicprofile.share" aria-label="แชร์โปรไฟล์"><i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i></button>
                </div>
             </div>
@@ -65,7 +67,7 @@
                   <button type="button" class="ppu-metabtn" id="ppuFollowingBtn" aria-haspopup="dialog"><b id="ppuStatFollowing">–</b> <span data-i18n="profile.statFollowing">กำลังติดตาม</span></button>
                </p>
                <p class="ppu-bio" id="ppuBio" hidden></p>
-               <p class="ppu-loc" id="ppuLoc" hidden><i class="fas fa-location-dot" aria-hidden="true"></i><span></span><a class="ppu-navlink" id="ppuNav" target="_blank" rel="noopener" hidden><i class="fas fa-diamond-turn-right" aria-hidden="true"></i><span data-i18n="publicprofile.navBtn">นำทาง</span></a></p>
+               <p class="ppu-loc" id="ppuLoc" hidden><i class="fas fa-location-dot" aria-hidden="true"></i><span></span></p>
                <div class="ppu-chips" id="ppuChips" hidden></div>
                <!-- คำตอบของคำถามแรก "กินตามคนนี้ได้ไหม": % รสนิยมที่ตรงกัน + สิ่งที่ชอบเหมือนกัน + งบ (จาก Food DNA จริงของทั้งสองฝั่ง) -->
                <div class="ppu-taste" id="ppuTaste" hidden></div>
@@ -126,6 +128,7 @@
                <div class="ppu-empty" id="ppuRevEmpty" hidden>
                   <i class="fas fa-pen" aria-hidden="true"></i>
                   <p data-i18n="publicprofile.reviewsEmpty">ยังไม่ได้รีวิวร้านไหน</p>
+                  <a class="jbtn jbtn-primary" id="ppuRevWrite" hidden><i class="fas fa-pen" aria-hidden="true"></i><span data-i18n="publicprofile.writeFirstReview">เขียนรีวิวแรก</span></a>
                </div>
             </section>
 

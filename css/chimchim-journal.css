@@ -2747,35 +2747,6 @@ a.jfavcard:focus-visible { outline: 3px solid var(--j-brand); outline-offset: 2p
 .jfavcard b { padding: 0 10px; font-size: 0.85rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .jfavcard small { padding: 0 10px; font-size: 0.72rem; color: var(--j-ink-2); }
 
-/* ปุ่มนำทางท้ายบรรทัดตำแหน่งร้าน (การ์ดโปรไฟล์ร้าน): ปุ่มเม็ดยาสีม่วงอ่อน มีข้อความ กดง่าย (พื้นที่กด ≥44px) */
-.ppu-loc { flex-wrap: wrap; }
-.ppu-navlink {
-  position: relative;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: var(--j-brand-tint);
-  color: var(--j-brand-deep);
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.ppu-navlink::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, 44px);
-  height: max(100%, 44px);
-  transform: translate(-50%, -50%);
-}
-.ppu-navlink:hover { filter: brightness(0.97); }
-.ppu-navlink:focus-visible { outline: 2px solid var(--j-brand); outline-offset: 2px; }
-.ppu-navlink[hidden] { display: none; }
 
 /* ไม่พบโปรไฟล์: น้องไดโน + ข้อความสีตัวหนังสือรอง (ผ่าน AA ทั้งสองธีม) + ปุ่มกลับหน้าแรก */
 .ppnotfound {
@@ -2792,7 +2763,6 @@ a.jfavcard:focus-visible { outline: 3px solid var(--j-brand); outline-offset: 2p
 .ppu-loc { align-items: flex-start; }
 .ppu-loc > i { margin-top: 3px; flex-shrink: 0; }
 .ppu-loc > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
-.ppu-loc > .ppu-navlink { margin-top: -6px; }
 
 /* แถบสถิติร้าน (โพสต์ · รีวิว · คะแนน · ราคา): ช่วงราคา "฿80–150" ยาวกว่าตัวเลขอื่น
    ให้ช่องราคากว้างกว่า + ตัวเลขไม่ตัดบรรทัด + ย่อขนาดตามความกว้างจอ (จอ 320 เดิมตัดเป็น "฿80–" / "150") */
@@ -2814,8 +2784,58 @@ a.jfavcard:focus-visible { outline: 3px solid var(--j-brand); outline-offset: 2p
   .ppu .ppu-actions { flex: 1 1 100%; }
   .ppu .ppu-follow { flex: 1 1 auto; min-width: 0; }
 }
-@media (max-width: 300px) {
-  /* ข้อความตำแหน่งได้เต็มบรรทัด (เดิมถูกปุ่มนำทางบีบจนเหลือบรรทัดละ 2–3 ตัวอักษร) ปุ่มนำทางขึ้นบรรทัดใหม่ใต้ข้อความ */
-  .ppu-loc > span { flex: 1 1 calc(100% - 24px); }
-  .ppu-loc > .ppu-navlink { margin: 4px 0 0 20px; }
+
+/* ===== โปรไฟล์ร้าน: แถวปุ่มใต้สถิติ [ติดตาม | นำทาง | แชร์] — ติดตามกับนำทางกว้าง/สูงเท่ากัน
+   ติดตาม = ม่วงทึบ (การกระทำบนแอป) · นำทาง = ม่วงอ่อนตัวหนังสือเข้ม (พาออกไป Google Maps) ===== */
+.ppu.is-shop .ppu-id .ppu-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: 8px;
+  margin: 14px 0 0;
 }
+.ppu.is-shop .ppu-id .ppu-actions > [hidden] { display: none; }
+.ppu.is-shop .ppu-id .ppu-follow { min-width: 0; }
+.ppu.is-shop .ppu-id .ppu-actions .jbtn { padding-left: 12px; padding-right: 12px; }
+.ppu-navbtn {
+  background: var(--j-brand-tint);
+  color: var(--j-brand-deep);
+  font-weight: 700;
+}
+.ppu-navbtn:hover { background: var(--j-brand-tint); color: var(--j-brand-deep); filter: brightness(0.97); }
+.ppu-navbtn[hidden] { display: none; }
+/* สถิติย้ายเข้ามาในกล่องชื่อร้าน: ใช้ระยะขอบของกล่องนั้น (ไม่เว้นซ้อน) */
+.ppu.is-shop .ppu-id .ppu-stats { margin: 14px 0 0; }
+/* ซูม 200% / จอ ≤300px: 3 ปุ่มแถวเดียวไม่พอ (ข้อความล้น) → ติดตามเต็มแถว แล้ว [นำทาง | แชร์] แถวที่สอง */
+@media (max-width: 300px) {
+  .ppu.is-shop .ppu-id .ppu-actions { grid-template-columns: minmax(0, 1fr) 44px; }
+  .ppu.is-shop .ppu-id .ppu-follow { grid-column: 1 / -1; }
+}
+/* จังหวะระยะในการ์ดร้าน 3 กลุ่ม: [ชื่อ · หมวด/ผู้ติดตาม] ชิด → [ตำแหน่ง · สถิติ · ปุ่ม] ใกล้กัน → [คำแนะนำร้าน · แท็ก] เว้นห่างชัด
+   (ปุ่มผู้ติดตามสูง 44px เพื่อกดง่าย มีที่ว่างในตัวอยู่แล้ว ตำแหน่งจึงไม่ต้องเว้นเพิ่ม) */
+.ppu.is-shop .ppu-id .ppu-loc { margin-top: 0; }
+.ppu.is-shop .ppu-id .ppu-stats { margin-top: 10px; }
+.ppu.is-shop .ppu-id .ppu-actions { margin-top: 12px; }
+.ppu.is-shop .ppu-id .ppu-actions + .ppu-bio { margin-top: 20px; }
+
+/* ===== สถานะว่างของโปรไฟล์ร้าน ===== */
+/* ยังไม่มีรีวิว: 3 ช่อง (โพสต์ · ยังไม่มีรีวิว · ราคา) แทน 4 ช่องที่มีเลข 0 กับ "–" */
+.ppu .ppu-stats li[hidden] { display: none; }
+.ppu.is-shop .ppu-stats.no-reviews { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.45fr); }
+.ppu.is-shop .ppu-stats.no-reviews #ppuStatReviews { font-weight: 600; color: var(--j-ink-2); }
+/* ไลก์ 0 ไม่โชว์ป้าย */
+.ppu-post-likes[hidden] { display: none; }
+/* แท็บรีวิวว่างของร้าน: ไอคอนดินสอเป็นภาพประกอบเฉย ๆ (เดิมวงกลมพื้นสีดูเหมือนปุ่มกดได้) ปุ่มจริงคือ "เขียนรีวิวแรก" */
+.ppu.is-shop #ppuRevEmpty > i { width: auto; height: auto; background: none; color: var(--j-ink-2); font-size: 1.5rem; }
+#ppuRevWrite[hidden] { display: none; }
+@media (max-width: 300px) {
+  .ppu.is-shop .ppu-stats.no-reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 300px) {
+  /* 3 ช่องในตาราง 2 คอลัมน์: ช่องราคาขึ้นแถวสอง เต็มแถว ไม่มีเส้นซ้าย */
+  .ppu.is-shop .ppu-stats.no-reviews li:last-child { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--j-line); }
+}
+
+/* โพสต์ร้าน 1–2 โพสต์: 2 คอลัมน์ (3 คอลัมน์เหลือช่องว่างช่องที่ 3) */
+.ppu.is-shop .ppu-grid.is-few { grid-template-columns: repeat(2, 1fr); }
+/* แท็บเกี่ยวกับของร้านที่ไม่มีคำแนะนำซ้ำด้านบน: ข้อมูลร้านเป็นของแรก — ไม่ต้องมีเส้นคั่น/ระยะด้านบน */
+.ppu-about > .ppu-facts.is-lead { margin-top: 0; padding-top: 0; border-top: 0; }

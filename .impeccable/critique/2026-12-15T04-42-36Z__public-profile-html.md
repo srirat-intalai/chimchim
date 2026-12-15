@@ -10,6 +10,7 @@ target_fingerprint: "sha256:d764c1da831b9701cfaa6c58f4606629ab9ffef321980d4c0577
 target_path: /Users/yok/Downloads/chimchim-web/public-profile.html
 timestamp: 2026-12-15T04-42-36Z
 slug: public-profile-html
+closed: true
 ---
 Method: dual-agent (A: design review · B: detector + browser evidence)
 Target: public-profile.html?u=bu-yammamuang (shop profile), Operate mode

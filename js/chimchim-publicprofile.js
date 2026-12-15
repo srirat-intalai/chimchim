@@ -13,7 +13,14 @@ var ppSession = getSession();
 	try { var r = new URL(document.referrer); if (r.origin === location.origin) from = r.pathname.split("/").pop(); } catch (e) {}
 	var map = { "home.html": "home.html", "roulette.html": "roulette.html" };
 	var target = map[from];
-	if (!target) return; // มาจากหน้าติดตาม/ลิงก์ภายนอก — คงไฮไลต์ "ติดตาม" ตามเดิม
+	if (!target) {
+		// โปรไฟล์ร้านที่เปิดจากลิงก์ภายนอก/หน้าอื่น: ไม่ได้อยู่ใต้แท็บไหน — ไม่ไฮไลต์ "ติดตาม" ให้เข้าใจผิดว่าเป็นหน้ารายการติดตาม
+		// (มาจากหน้าติดตาม หรือเป็นโปรไฟล์นักชิม = คงไฮไลต์ "ติดตาม" ตามเดิม)
+		if ((ppIsBuShop || ppIsPage) && from !== "following.html") {
+			document.querySelectorAll(".appnav .anitem.active").forEach(function(a) { a.classList.remove("active"); });
+		}
+		return;
+	}
 	document.querySelectorAll(".appnav .anitem").forEach(function(a) {
 		a.classList.toggle("active", a.getAttribute("href") === target);
 	});
@@ -255,10 +262,18 @@ function ppuRenderReviews(list, byReviewer) {
 	var sum = document.getElementById("ppuRevSummary");
 	box.innerHTML = "";
 	ppuText("ppuStatReviews", list.length);
+	// ยังไม่มีรีวิว: รวมช่อง "รีวิว 0" + "คะแนน –" เป็นช่องเดียว "ยังไม่มี · รีวิว" (เดิมเลขศูนย์กับขีดดูเหมือนร้านเงียบ/ระบบพัง)
+	var ratingEl = document.getElementById("ppuStatRating");
+	var statsUl = ratingEl ? ratingEl.closest(".ppu-stats") : null;
+	if (statsUl) {
+		statsUl.classList.toggle("no-reviews", !list.length);
+		ratingEl.parentElement.hidden = !list.length;
+		if (!list.length) document.getElementById("ppuStatReviews").textContent = t("publicprofile.noReviewsShort");
+	}
 	if (!list.length) {
 		sum.hidden = true;
 		document.getElementById("ppuRevEmpty").hidden = false;
-		document.getElementById("ppuStatRating").textContent = "–";
+		ratingEl.textContent = "–";
 		return;
 	}
 	document.getElementById("ppuRevEmpty").hidden = true;
@@ -687,8 +702,13 @@ function ppuPostCard(p, poster, idx, total) {
 	if (images.length) li.querySelector("img").src = safeImgSrc(images[0]);
 	else li.querySelector(".ppu-post-text").textContent = p.caption || "";
 	var likesEl = li.querySelector(".ppu-post-likes b");
-	likesEl.textContent = formatLikeCount(getPostLikeCount(p.id));
-	if (typeof queuePostLikeCountFetch === "function") queuePostLikeCountFetch(p.id, likesEl);
+	// ยอดถูกใจ 0 = ไม่โชว์ป้าย (♡ 0 ทุกช่องทำให้ร้านดูเงียบ) — โผล่เมื่อมีคนถูกใจจริง
+	function paintLikes(n) {
+		likesEl.textContent = formatLikeCount(n);
+		likesEl.parentElement.hidden = !n;
+	}
+	paintLikes(getPostLikeCount(p.id));
+	if (typeof queuePostLikeCountFetch === "function") queuePostLikeCountFetch(p.id, paintLikes);
 	// ชื่อปุ่มต้องแยกโพสต์ออกจากกันได้: โพสต์ตัวอย่างทุกอันใช้แคปชันเดียวกัน (ป้ายบอกไว้เหนือกริดแล้ว)
 	// จึงใช้ชื่อร้านแทนแคปชันนั้น + ลำดับ "โพสต์ที่ i จาก n" ให้โปรแกรมอ่านจออ่านไม่ซ้ำกัน
 	var isSeedCaption = typeof SEED_POST_NOTE !== "undefined" && p.caption === SEED_POST_NOTE;
@@ -755,10 +775,21 @@ function ppRenderShopShowcase(o) {
 		nav.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest);
 		nav.setAttribute("aria-label", t("publicprofile.navAria").replace("{name}", o.name));
 		nav.hidden = false;
-		if (!(menu && menu.มหาลัย)) ppuSetLocation(" ");
+	}
+	// ลำดับในการ์ดร้าน = ลำดับการตัดสินใจ "ไปกินไหม": ชื่อ → หมวด·ผู้ติดตาม → ระยะทาง → สถิติ (ราคา/คะแนน)
+	// → ปุ่ม [ติดตาม | นำทาง | แชร์] → คำแนะนำร้าน · แท็ก (โปรไฟล์นักชิมคงลำดับเดิม)
+	var idBox = document.querySelector("#ppUser .ppu-id");
+	var locEl = document.getElementById("ppuLoc");
+	var statsEl = document.querySelector("#ppUser .ppu-stats");
+	var actionsEl = document.querySelector("#ppUser .ppu-actions");
+	if (idBox && locEl && statsEl && actionsEl) {
+		idBox.insertBefore(locEl, document.getElementById("ppuBio"));
+		locEl.after(statsEl, actionsEl);
 	}
 	var chipBox = document.getElementById("ppuChips");
-	(menu && menu.แท็ก || []).slice(0, 3).forEach(function(tag) {
+	// แท็กที่ซ้ำกับหมวดร้าน (แสดงใต้ชื่อแล้ว เช่น "ยำ") ไม่ต้องซ้ำเป็นชิป
+	var catText = catLabel(o.cat);
+	(menu && menu.แท็ก || []).filter(function(tag) { return tag !== catText && tag !== o.cat; }).slice(0, 3).forEach(function(tag) {
 		var chip = document.createElement("span");
 		chip.className = "ppu-chip";
 		chip.textContent = tag;
@@ -795,6 +826,7 @@ function ppRenderShopShowcase(o) {
 		return tb - ta;
 	});
 	var grid = document.getElementById("ppDiaryList");
+	grid.classList.toggle("is-few", posts.length < 3); // 1–2 โพสต์: 2 คอลัมน์ ไม่ทิ้งช่องว่างช่องที่ 3
 	posts.forEach(function(p, i) { grid.appendChild(ppuPostCard(p, { name: o.name, color: o.posterColor }, i, posts.length)); });
 	grid.hidden = !posts.length;
 	// ร้านตั้งต้น (เพจร้าน BU) — โพสต์ทั้งหมดทีมทำเป็นตัวอย่าง ร้านไม่ได้โพสต์เอง: บอกตรง ๆ เหนือรูปโพสต์
@@ -843,11 +875,17 @@ function ppRenderShopShowcase(o) {
 		var facts = [
 			["publicprofile.factCuisine", menu.ชาติอาหาร],
 			["publicprofile.factTaste", (menu.รส || []).join(", ")],
-			["publicprofile.factMeals", (menu.มื้อที่เหมาะ || []).join(", ")],
-			["publicprofile.statPrice", "฿" + menu.ราคาต่ำ + "–" + menu.ราคาสูง]
+			["publicprofile.factMeals", (menu.มื้อที่เหมาะ || []).join(", ")]
+			// ราคาไม่ซ้ำที่นี่ — อยู่ในแถบสถิติด้านบนแล้ว
 		].filter(function(f) { return f[1]; });
+		// คำแนะนำร้านแสดงในหัวโปรไฟล์แล้ว — มีข้อมูลร้านให้โชว์ก็ไม่ต้องซ้ำในแท็บนี้ (แบบเดียวกับโปรไฟล์นักชิม)
+		if (facts.length && bio) {
+			var aboutH = document.querySelector("#ppuPaneAbout .ppu-about h3");
+			if (aboutH) aboutH.remove();
+			about.remove();
+		}
 		var dl = document.createElement("dl");
-		dl.className = "ppu-facts";
+		dl.className = "ppu-facts" + (about.isConnected ? "" : " is-lead"); // ไม่มีคำแนะนำด้านบน = ไม่ต้องมีเส้นคั่น
 		facts.forEach(function(f) {
 			var row = document.createElement("div");
 			row.innerHTML = "<dt></dt><dd></dd>";
@@ -857,14 +895,7 @@ function ppRenderShopShowcase(o) {
 		});
 		document.querySelector("#ppuPaneAbout .ppu-about").appendChild(dl);
 	}
-	var map = document.createElement("a");
-	map.className = "jbtn jbtn-quiet ppu-map";
-	map.target = "_blank";
-	map.rel = "noopener";
-	map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(o.name + (menu && menu.มหาลัย ? " ใกล้ " + menu.มหาลัย : ""));
-	map.innerHTML = '<i class="fas fa-location-dot" aria-hidden="true"></i><span></span>';
-	map.querySelector("span").textContent = t("publicprofile.mapBtn");
-	document.querySelector("#ppuPaneAbout .ppu-about").appendChild(map);
+	// ปุ่ม "แผนที่" ในแท็บนี้เอาออกแล้ว — ซ้ำกับปุ่มนำทางในการ์ดด้านบน (เปิด Google Maps เหมือนกัน)
 
 	// ปุ่ม: เจ้าของเพจเห็นปุ่มตั้งค่าแทนติดตาม
 	document.getElementById("ppuShare").addEventListener("click", function() {
@@ -882,6 +913,15 @@ function ppRenderShopShowcase(o) {
 	ppuSetupFollowSheet({ id: o.followId, name: o.name });
 	ppuSetupTabs();
 	ppuSetText(document.querySelector("#ppuRevEmpty p"), "publicprofile.noReviews");
+	// หน้าร้าน: ไอคอนดาว (รีวิว/คะแนน) — ดินสอเหลือไว้ที่ปุ่ม "เขียนรีวิวแรก" ปุ่มเดียว ไม่ซ้ำกันสองที่
+	var revEmptyIcon = document.querySelector("#ppuRevEmpty > i");
+	if (revEmptyIcon) revEmptyIcon.className = "far fa-star";
+	// ร้านยังไม่มีรีวิว → ชวนเขียนรีวิวแรก (ไปหน้าเขียนรีวิวของร้านนี้ ยังไม่ล็อกอินหน้านั้นพาไปเข้าสู่ระบบเอง) · เจ้าของร้านไม่เห็นปุ่มนี้
+	var revWrite = document.getElementById("ppuRevWrite");
+	if (revWrite && o.shopId && !isOwner) {
+		revWrite.href = "review.html?id=" + encodeURIComponent(o.shopId);
+		revWrite.hidden = false;
+	}
 	ppuLoadShopReviews(o.shopId);
 }
 
@@ -905,7 +945,7 @@ if (ppIsBuShop) {
 	if (!buShop) {
 		ppShowNotFound();
 	} else {
-		ppRenderShopShowcase({ seedPosts: true, followId: ppUid, name: buShop.name, avatar: buShop.avatar, cover: buShop.cover || null, cat: buShop.cat, bio: buShop.bio, posts: buShop.posts, shopId: buShop.menuId, levelKey: "publicprofile.buShopLevel", posterColor: "var(--avatar-grad, linear-gradient(135deg, #4a4852, #1f1e24))" });
+		ppRenderShopShowcase({ seedPosts: true, followId: ppUid, name: buShop.name, avatar: buShop.avatar, cover: buShop.cover || null, cat: buShop.cat, bio: buShop.bio, posts: buShop.posts, shopId: buShop.menuId, levelKey: "publicprofile.shopLevel", posterColor: "var(--avatar-grad, linear-gradient(135deg, #4a4852, #1f1e24))" });
 	}
 } else if (ppIsPage) {
 	var pageId = ppUid.slice("page-".length);

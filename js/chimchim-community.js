@@ -1375,7 +1375,7 @@ refreshAuthUI();
 var CHIMCHIM_EGG_TEASES = {
 	th: [
 		"มาสุ่มกานน~",
-		"ร้านที่อยากกินเปิดร้านแล้วว",
+		"ร้านที่อยากกินรออยู่ในไข่นะ",
 		"หิวยังง~ มาเขย่าไข่กัน",
 		"ไม่รู้จะกินอะไร? ให้ไข่ช่วยเลือก!",
 		"แตะไข่หน่อย มีร้านอร่อยซ่อนอยู่ข้างใน",
@@ -1404,7 +1404,7 @@ var CHIMCHIM_EGG_TEASES = {
 	],
 	en: [
 		"Let's roll for food~",
-		"The place you're craving is open now",
+		"The place you're craving is waiting in the egg",
 		"Hungry yet? Give the egg a shake",
 		"Can't decide? Let the egg pick!",
 		"Tap me — there's a tasty spot inside",
@@ -1463,6 +1463,9 @@ var CHIMCHIM_EGG_TEASES = {
 		bubble.textContent = list[i];
 		place();
 		bubble.classList.add("show");
+		// ไข่โยกพร้อมฟองเด้ง (CSS .is-teasing) — ถอดคลาสหลังเล่นจบ ครั้งหน้าจะได้เล่นใหม่
+		egg.classList.add("is-teasing");
+		setTimeout(function() { egg.classList.remove("is-teasing"); }, 1000);
 		shows++;
 		timer = setTimeout(function() {
 			bubble.classList.remove("show");

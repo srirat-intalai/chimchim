@@ -2839,3 +2839,35 @@ a.jfavcard:focus-visible { outline: 3px solid var(--j-brand); outline-offset: 2p
 .ppu.is-shop .ppu-grid.is-few { grid-template-columns: repeat(2, 1fr); }
 /* แท็บเกี่ยวกับของร้านที่ไม่มีคำแนะนำซ้ำด้านบน: ข้อมูลร้านเป็นของแรก — ไม่ต้องมีเส้นคั่น/ระยะด้านบน */
 .ppu-about > .ppu-facts.is-lead { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* harden: แถบแท็บเลื่อนแนวนอนได้ (overflow-x) → กรอบโฟกัสด้านนอกโดนตัดเหลือแค่เส้นข้าง — วาดกรอบด้านในแทน */
+.ppu .ppu-tab:focus-visible {
+  outline: 2px solid var(--j-brand);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+/* ให้กรอบโฟกัสมีที่หายใจ: ขยายพื้นที่แท็บซ้ายขวา 6px แล้วลดช่องห่าง/ขอบซ้ายลงเท่ากัน — ระยะระหว่างตัวหนังสือเท่าเดิม */
+.ppu .ppu-tab { padding: 0 8px; }
+.ppu .ppu-tabs { gap: 16px; margin-left: 10px; margin-right: 10px; }
+@media (max-width: 359px) { .ppu .ppu-tabs { gap: 8px; } }
+
+/* ===== distill/polish (หน้าร้าน รอบ 2) ===== */
+/* ป้ายโพสต์ตัวอย่าง: จากกล่องเบจที่ดังกว่ารูป → คำบรรยายบรรทัดเล็กเหนือกริด (ยังบอกตรง ๆ แต่ไม่แย่งซีนรูปอาหาร) */
+.ppu.is-shop .seednote {
+  margin: 0 0 8px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 0.76rem;
+  color: var(--j-ink-2);
+}
+.ppu.is-shop .seednote i { margin-top: 3px; font-size: 0.72rem; }
+/* ข้อมูลร้านย้ายมาอยู่ใต้การ์ดเมนู (แท็บเกี่ยวกับถูกรวมเข้าแท็บเมนู) */
+.ppu-facts.in-menu {
+  margin: 14px 2px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--j-line);
+}
+/* ร้านที่ยังไม่มีรูปปก: ปกสีพื้น + ไดโน เตี้ยลง ให้ชื่อร้านและรูปอาหารขึ้นมาเร็วขึ้น */
+.ppu.is-shop .ppu-cover.is-bare { height: 92px; }
+.ppu.is-shop .ppu-cover.is-bare img.ppu-cover-dino { height: 84px; }

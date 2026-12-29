@@ -390,12 +390,34 @@
 	function numMessage(r) {
 		return t(r.key).replace("{min}", r.min).replace("{max}", r.max);
 	}
+	// ใส่จุลภาคหลักพันให้เองระหว่างพิมพ์ (1200 → 1,200) — ค่าที่บันทึกยังเป็นตัวเลขล้วน (normalizeNumberText ตัดจุลภาคทิ้ง)
+	var NUM_MAX_DIGITS = 6; // สูงสุด 100,000 ตามกฎ CHIMCHIM_SHOP_NUMBER_RULES
+	function withCommas(digits) { return String(digits).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+	// เขียนค่าใหม่แล้ววางเคอร์เซอร์ไว้หลัง "ตัวเลขตัวที่ n" เดิม (จุลภาคที่งอกขึ้น/หายไปไม่ทำให้เคอร์เซอร์กระโดด)
+	function setGrouped(input, digits, digitsBeforeCaret) {
+		var out = withCommas(digits);
+		input.value = out;
+		var pos = 0, seen = 0;
+		while (pos < out.length && seen < digitsBeforeCaret) { if (/\d/.test(out[pos])) seen++; pos++; }
+		try { if (document.activeElement === input) input.setSelectionRange(pos, pos); } catch (e) {}
+	}
+	window.chimchimFormatPriceInput = function(input) { // ใช้ตอนโหลดร้านเดิมมาแก้
+		var d = normalizeNumberText(input.value);
+		if (/^\d+$/.test(d)) input.value = withCommas(d);
+	};
 	Object.keys(NUM_FIELDS).forEach(function(id) {
 		var input = document.getElementById(id);
 		var lastValid = "";
 		var digitsWarn = false;
 		// ค่าที่ใส่จากโค้ด (โหลดร้านเดิมมาแก้) ไม่ยิง input event — จำค่าตอนเริ่มแก้แทน
-		input.addEventListener("focus", function() { if (/^\d*$/.test(input.value)) lastValid = input.value; });
+		input.addEventListener("focus", function() { if (/^[\d,]*$/.test(input.value)) lastValid = input.value; });
+		// ลบข้ามจุลภาค: Backspace หลัง "," / Delete หน้า "," = ลบตัวเลขถัดไปแทน (ไม่งั้นจุลภาคหายแล้วงอกกลับ ดูเหมือนกดไม่ติด)
+		input.addEventListener("keydown", function(e) {
+			var p0 = input.selectionStart;
+			if (p0 !== input.selectionEnd || p0 == null) return;
+			if (e.key === "Backspace" && input.value.charAt(p0 - 1) === ",") input.setSelectionRange(p0 - 1, p0 - 1);
+			else if (e.key === "Delete" && input.value.charAt(p0) === ",") input.setSelectionRange(p0 + 1, p0 + 1);
+		});
 		function warnDigits() {
 			digitsWarn = true;
 			numError(input, t("shop.numOnlyDigits"));
@@ -409,22 +431,22 @@
 			if (!/^\d+$/.test(clean)) { warnDigits(); return; }
 			var start = input.selectionStart, end = input.selectionEnd;
 			var next = input.value.slice(0, start) + clean + input.value.slice(end);
-			if (next.length > input.maxLength && input.maxLength > 0) { warnDigits(); return; }
+			if (normalizeNumberText(next).length > NUM_MAX_DIGITS) { warnDigits(); return; }
 			input.value = next;
 			input.setSelectionRange(start + clean.length, start + clean.length);
 			input.dispatchEvent(new Event("input", { bubbles: true }));
 		});
 		input.addEventListener("input", function() {
 			var clean = normalizeNumberText(input.value);
-			if (!/^\d*$/.test(clean)) {
+			if (!/^\d*$/.test(clean) || clean.length > NUM_MAX_DIGITS) {
 				input.value = lastValid;
 				warnDigits();
 				return;
 			}
-			if (clean !== input.value) {
-				input.value = clean;
-				try { input.setSelectionRange(clean.length, clean.length); } catch (e) {}
-			}
+			clean = clean.replace(/^0+(?=\d)/, ""); // 0050 → 50
+			var caret = input.selectionStart == null ? input.value.length : input.selectionStart;
+			var digitsBefore = normalizeNumberText(input.value.slice(0, caret)).length;
+			if (withCommas(clean) !== input.value) setGrouped(input, clean, Math.min(digitsBefore, clean.length));
 			lastValid = input.value;
 			if (digitsWarn || input.classList.contains("is-invalid")) {
 				digitsWarn = false;
@@ -540,6 +562,7 @@
 		catSelect.value = myShop.cat;
 		document.getElementById("shopPriceLow").value = myShop.priceLow;
 		document.getElementById("shopPriceHigh").value = myShop.priceHigh;
+		["shopPriceLow", "shopPriceHigh"].forEach(function(id) { if (window.chimchimFormatPriceInput) chimchimFormatPriceInput(document.getElementById(id)); });
 		document.getElementById("shopUni").value = myShop.uni;
 		document.getElementById("shopDesc").value = myShop.desc || "";
 		document.getElementById("shopHours").value = myShop.hours || "";

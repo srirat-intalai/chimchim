@@ -866,6 +866,13 @@ function sbDiaryBoxes(from, to) {
 		return map;
 	}).catch(function() { return null; });
 }
+// สแกนคิวอาร์ร้าน → รางวัลไดอารี่ของวันนี้ (SQL Phase 30) — คืน { status, day, granted } หรือ null (ยังไม่รัน SQL/ออฟไลน์)
+function sbQrCheckin(shopId) {
+	if (!sbClient || !getSession()) return Promise.resolve(null);
+	return Promise.resolve(sbClient.rpc("chimchim_qr_checkin", { p_shop_id: Number(shopId) })).then(function(res) {
+		return res.error || !res.data ? null : res.data;
+	}).catch(function() { return null; });
+}
 // วันหีบของไดอารี่ในช่วง from–to (ฐานข้อมูลสุ่มสัปดาห์ละ 2 วัน) — คืน ["YYYY-MM-DD", ...] หรือ null
 function sbDiaryChestDays(from, to) {
 	if (!sbClient || !getSession()) return Promise.resolve(null);

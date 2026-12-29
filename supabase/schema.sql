@@ -1856,3 +1856,51 @@ end;
 $$;
 revoke execute on function public.chimchim_egg_skin_roll() from public, anon;
 grant execute on function public.chimchim_egg_skin_roll() to authenticated;
+
+-- =====================================================================
+-- Phase 30 — รางวัลไดอารี่รายวันมาจาก "สแกนคิวอาร์ที่ร้าน" แทนการอัปรูป
+--   สแกนคิวอาร์ร้าน (หน้าไดอารี่ → เพิ่มบันทึก) = ได้เหรียญ/หีบของวันนี้ทันที วันละครั้ง (unique user+source+day เดิม)
+--   เลิกให้รางวัลตอนอัปรูปไดอารี่ (ลบ trigger diary_photo_reward) — รูปในไดอารี่ยังใส่ได้ตามปกติ แค่ไม่ผูกกับรางวัล
+--   ข้อจำกัด: คิวอาร์ร้านเป็นลิงก์คงที่ (restaurant.html?id=…) — ฐานข้อมูลรู้แค่ว่าส่ง id ร้านมา พิสูจน์ไม่ได้ว่ายืนอยู่ที่ร้านจริง
+-- =====================================================================
+create table if not exists public.shop_qr_scans (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  shop_id bigint not null check (shop_id > 0),
+  day date not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, shop_id, day)
+);
+alter table public.shop_qr_scans enable row level security;
+drop policy if exists "shop_qr_scans_select_own" on public.shop_qr_scans;
+create policy "shop_qr_scans_select_own" on public.shop_qr_scans for select using (auth.uid() = user_id);
+
+-- สแกนคิวอาร์ร้าน → บันทึกการสแกน + ให้รางวัลไดอารี่ของวันนี้ (วันหีบ = หีบ 2★ / วันอื่น = เหรียญ 1★)
+-- คืน { status: ok | auth | invalid, day, granted } — granted = เพิ่งได้รางวัลครั้งนี้ (สแกนซ้ำวันเดียวกัน = false)
+create or replace function public.chimchim_qr_checkin(p_shop_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  today date := (now() at time zone 'Asia/Bangkok')::date;
+  is_chest boolean;
+  n int;
+begin
+  if uid is null then return jsonb_build_object('status', 'auth'); end if;
+  if p_shop_id is null or p_shop_id <= 0 or p_shop_id > 999999999999 then
+    return jsonb_build_object('status', 'invalid');
+  end if;
+  insert into public.shop_qr_scans (user_id, shop_id, day) values (uid, p_shop_id, today)
+    on conflict do nothing;
+  is_chest := today = any (public.chimchim_diary_chest_week(uid, today));
+  insert into public.prize_boxes (user_id, source, kind, day, stars)
+    values (uid, 'diary', case when is_chest then 'chest' else 'coin' end, today, case when is_chest then 2 else 1 end)
+    on conflict do nothing;
+  get diagnostics n = row_count;
+  return jsonb_build_object('status', 'ok', 'day', today, 'granted', n > 0);
+end;
+$$;
+revoke execute on function public.chimchim_qr_checkin(bigint) from public, anon;
+grant execute on function public.chimchim_qr_checkin(bigint) to authenticated;
+
+-- เลิกให้รางวัลตอนอัปรูปไดอารี่ (ฟังก์ชันเก็บไว้เผื่อย้อนกลับ — แค่ถอด trigger)
+drop trigger if exists diary_photo_reward on public.diary_entries;

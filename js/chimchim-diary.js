@@ -96,7 +96,8 @@ function renderPhotoReward() {
 	var reward = document.getElementById("dfPhotoReward");
 	var optional = document.getElementById("dfPhotoOptional");
 	var today = diaryToday();
-	var show = !!diaryState.boxes && !diaryState.boxes[today];
+	// รางวัลย้ายไปอยู่ที่การสแกนคิวอาร์ร้านแล้ว (SQL Phase 30) — ช่องรูปเป็น "ไม่บังคับ" เสมอ ไม่ชวนใส่รูปเพื่อรับเหรียญ
+	var show = false;
 	reward.hidden = !show;
 	optional.hidden = show;
 	if (show) reward.textContent = t(diaryState.chestDays[today] ? "coin.formChest" : "coin.formCoin");
@@ -414,11 +415,39 @@ function startAddFlow() {
 			var shop = typeof หาร้านจากId === "function" ? หาร้านจากId(id) : null;
 			if (!shop) return t("qr.unknownShop");
 			if (typeof logEvent === "function") logEvent("diary_qr_scanned", { shopId: id });
-			// เปิดฟอร์มหลังตัวสแกนปิดเสร็จ (สลับ dialog ทีละอัน)
-			setTimeout(function() { openForm(diaryState.selected, null, { shop: shop }); }, 0);
+			// สแกนปุ๊บได้รางวัลของวันนี้ (SQL Phase 30) → เด้งหน้าต่างเปิดเหรียญ/หีบก่อน ปิดแล้วค่อยเข้าฟอร์มบันทึกมื้อ
+			// (หลังตัวสแกนปิดเสร็จ — สลับ dialog ทีละอัน) · ยังไม่รัน SQL / ได้ไปแล้ววันนี้ = เข้าฟอร์มเลยเหมือนเดิม
+			setTimeout(function() { rewardThenForm(shop); }, 0);
 			return true;
 		}
 	});
+}
+function rewardThenForm(shop) {
+	var formOpened = false;
+	function goForm() {
+		if (formOpened) return;
+		formOpened = true;
+		openForm(diaryState.selected, null, { shop: shop });
+	}
+	if (typeof sbQrCheckin !== "function" || !coinFeatureOn()) { goForm(); return; }
+	var today = diaryToday();
+	sbQrCheckin(shop.id).then(function(r) {
+		if (!r || r.status !== "ok") { goForm(); return; }
+		if (typeof chimchimRefreshTokens === "function") chimchimRefreshTokens();
+		return sbDiaryBoxes(today, today).then(function(map) {
+			if (map) {
+				diaryState.boxes = Object.assign(diaryState.boxes || {}, map);
+				renderCalendar();
+				renderDayCoin();
+			}
+			var c = map && map[today];
+			if (!c || c.opened || typeof openPrizeBox !== "function") { goForm(); return; }
+			openCoin(today);
+			var dlg = document.getElementById("coinDialog");
+			if (dlg && dlg.open) dlg.addEventListener("close", goForm, { once: true });
+			else goForm();
+		});
+	}).catch(goForm);
 }
 // เมนูของร้านเดียวกัน (ร้านหนึ่งมีได้หลายเมนูในรายการร้าน) — ให้แตะเลือกแทนการพิมพ์
 function shopMenus(shop) {

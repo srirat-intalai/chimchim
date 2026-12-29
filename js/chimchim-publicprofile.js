@@ -535,6 +535,13 @@ function ppuSetupFollow(user, isMe) {
 		endBtn.querySelector("span").textContent = t("publicprofile.endFollow").replace("{name}", user.name);
 		endBtn.addEventListener("click", function() { btn.click(); });
 	}
+	// ยอดผู้ติดตาม — หน้าร้าน (hideZero): ยังไม่มีใครติดตาม/ยังโหลดไม่เสร็จ = ไม่โชว์ "0 ผู้ติดตาม" ใต้ชื่อ (ทำให้ร้านดูร้าง)
+	var followersBtn = document.getElementById("ppuFollowersBtn");
+	function paintFollowers() {
+		if (followers !== null) ppuText("ppuStatFollowers", followers);
+		if (user.hideZero && followersBtn) followersBtn.hidden = !followers;
+	}
+	paintFollowers();
 	var basePaint = paint;
 	paint = function() {
 		basePaint();
@@ -544,9 +551,16 @@ function ppuSetupFollow(user, isMe) {
 		btn.hidden = false;
 		paint();
 		btn.addEventListener("click", function() {
+			// ยังไม่ล็อกอิน: บอกให้ชัดว่ากำลังจะติดตามใคร (ข้อความกลาง "ถูกใจ/ติดตาม" ไม่ตรงกับสิ่งที่กด)
+			var who = user.name || user.displayName;
+			if (who && typeof getSession === "function" && !getSession()) {
+				if (typeof showToast === "function") showToast(t("publicprofile.followLoginToast").replace("{name}", who));
+				if (typeof openAuthPop === "function") openAuthPop("login");
+				return;
+			}
 			var now = toggleFollowUser(user.id);
 			if (now === null) return; // ยังไม่ล็อกอิน — เปิดหน้าต่างเข้าสู่ระบบแล้ว
-			if (followers !== null) { followers = Math.max(0, followers + (now ? 1 : -1)); ppuText("ppuStatFollowers", followers); }
+			if (followers !== null) { followers = Math.max(0, followers + (now ? 1 : -1)); paintFollowers(); }
 			paint();
 		});
 		if (typeof syncLikesAndFollowsWithSupabase === "function") syncLikesAndFollowsWithSupabase(paint);
@@ -555,7 +569,7 @@ function ppuSetupFollow(user, isMe) {
 	sbCountRows("follows", { target_type: "profile", target_id: String(user.id) }).then(function(n) {
 		if (n === null) return;
 		followers = typeof ยอดรวมที่ค้างส่ง === "function" ? ยอดรวมที่ค้างส่ง("follow:profile", user.id, n) : n;
-		ppuText("ppuStatFollowers", followers);
+		paintFollowers();
 	});
 	if (/^[0-9a-f-]{36}$/i.test(user.id)) {
 		sbCountRows("follows", { follower_id: user.id }).then(function(n) {
@@ -717,7 +731,7 @@ function ppuPostCard(p, poster, idx, total) {
 	if (images.length > 1) label += " · " + t("common.photoCount").replace("{n}", images.length);
 	btn.setAttribute("aria-label", label);
 	btn.addEventListener("click", function() {
-		openPostView({ id: p.id, images: images, caption: p.caption, posterName: poster.name, posterColor: poster.color, posterId: p.userId || null });
+		openPostView({ id: p.id, images: images, caption: p.caption, posterName: poster.name, posterColor: poster.color, posterAvatarUrl: poster.avatar || null, posterId: p.userId || null });
 	});
 	return li;
 }
@@ -800,6 +814,7 @@ function ppRenderShopShowcase(o) {
 	// ปกร้าน: ใช้เฉพาะรูปปกที่ร้านอัปโหลดเอง (o.cover) — ไม่ดึงรูปจากโพสต์มาทำปกแล้ว
 	// ยังไม่มีรูปปก = ปกสีพื้นพร้อมน้องไดโน (แบบเดียวกับโปรไฟล์ที่ยังไม่มีรูป)
 	ppuRenderCover(o.cover ? [{ img: o.cover }] : []);
+	document.getElementById("ppuCover").classList.toggle("is-bare", !o.cover); // ไม่มีปกจริง = ปกเตี้ยลง (CSS)
 
 	// สถิติ: โพสต์ · รีวิว · คะแนน · ราคา
 	var stats = document.querySelector("#ppUser .ppu-stats");
@@ -827,7 +842,7 @@ function ppRenderShopShowcase(o) {
 	});
 	var grid = document.getElementById("ppDiaryList");
 	grid.classList.toggle("is-few", posts.length < 3); // 1–2 โพสต์: 2 คอลัมน์ ไม่ทิ้งช่องว่างช่องที่ 3
-	posts.forEach(function(p, i) { grid.appendChild(ppuPostCard(p, { name: o.name, color: o.posterColor }, i, posts.length)); });
+	posts.forEach(function(p, i) { grid.appendChild(ppuPostCard(p, { name: o.name, color: o.posterColor, avatar: o.avatar || null }, i, posts.length)); });
 	grid.hidden = !posts.length;
 	// ร้านตั้งต้น (เพจร้าน BU) — โพสต์ทั้งหมดทีมทำเป็นตัวอย่าง ร้านไม่ได้โพสต์เอง: บอกตรง ๆ เหนือรูปโพสต์
 	if (o.seedPosts && posts.length) {
@@ -893,7 +908,18 @@ function ppRenderShopShowcase(o) {
 			row.querySelector("dd").textContent = f[1];
 			dl.appendChild(row);
 		});
-		document.querySelector("#ppuPaneAbout .ppu-about").appendChild(dl);
+		if (about.isConnected) {
+			document.querySelector("#ppuPaneAbout .ppu-about").appendChild(dl);
+		} else if (facts.length) {
+			// แท็บเกี่ยวกับเหลือแค่ข้อมูลร้าน 3 แถว + แท็บเมนูมีการ์ดเดียว = ต้องกด 2 แท็บเพื่อข้อมูล ~5 อย่าง
+			// → ย้ายข้อมูลร้านไปไว้ใต้การ์ดเมนู แล้วเอาแท็บ/แผง "เกี่ยวกับ" ออก (ก่อน ppuSetupTabs ผูกปุ่มลูกศร)
+			dl.classList.add("in-menu");
+			document.getElementById("ppuPaneShops").appendChild(dl);
+			var tabAbout = document.getElementById("ppuTabAbout");
+			var paneAbout = document.getElementById("ppuPaneAbout");
+			if (tabAbout) tabAbout.remove();
+			if (paneAbout) paneAbout.remove();
+		}
 	}
 	// ปุ่ม "แผนที่" ในแท็บนี้เอาออกแล้ว — ซ้ำกับปุ่มนำทางในการ์ดด้านบน (เปิด Google Maps เหมือนกัน)
 
@@ -901,7 +927,7 @@ function ppRenderShopShowcase(o) {
 	document.getElementById("ppuShare").addEventListener("click", function() {
 		shareLink(location.origin + location.pathname + "?u=" + encodeURIComponent(ppUid), o.name + " - ChimChim");
 	});
-	ppuSetupFollow({ id: o.followId }, isOwner);
+	ppuSetupFollow({ id: o.followId, displayName: o.name, hideZero: true }, isOwner);
 	if (isOwner) {
 		var settings = document.createElement("a");
 		settings.className = "jbtn jbtn-quiet";

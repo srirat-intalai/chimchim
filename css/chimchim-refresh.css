@@ -6747,3 +6747,24 @@ body:not(.is-createshop) #shopGuestCard {
   .appnav .ancenter:hover i,
   .appnav .ancenter.is-teasing i { animation: none !important; }
 }
+
+/* ===== harden: แถบล่างลอย (fixed) ไม่บังของที่โฟกัสด้วยคีย์บอร์ด =====
+   เดิมกด Tab ไปโพสต์/การ์ดที่อยู่ท้ายจอ เบราว์เซอร์เลื่อนแค่พอให้ "อยู่ในจอ" — แต่ครึ่งล่างจมใต้แถบล่าง (~92px + ไข่โผล่ขึ้น ~34px)
+   scroll-padding บอกเบราว์เซอร์ว่าขอบล่างที่มองเห็นจริงสูงขึ้นมาเท่าแถบ — ใช้เฉพาะหน้าที่มีแถบล่าง */
+html:has(.appnav) {
+  scroll-padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ===== clarify/polish: ข้อความแจ้งเตือน (toast) ห้ามตัดท้าย "..." — ชื่อร้านยาวทำให้ใจความหาย → ให้ขึ้นบรรทัดใหม่ได้ ===== */
+#appToast {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  width: max-content;
+  max-width: min(88vw, 420px);
+  border-radius: 18px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+/* หน้าดูโพสต์: "ยังไม่มีความคิดเห็น…" เดิม #bbb บนพื้นขาว (~1.9:1) อ่านแทบไม่ออก */
+.pvcommentsempty { color: var(--rf-ink-2); }

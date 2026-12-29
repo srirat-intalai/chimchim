@@ -1584,7 +1584,7 @@ function openTokenDialog(info) {
 			'<ol class="tk-week">' + days + "</ol>" +
 			'<ul class="tk-ways">' +
 				'<li class="' + (checked ? "is-done" : "") + '"><i class="fas fa-calendar-check" aria-hidden="true"></i><span></span></li>' +
-				'<li class="' + (coinDone ? "is-done" : "") + '"><i class="fas fa-camera" aria-hidden="true"></i><span></span>' + (coinDone ? "" : '<a href="' + (coinSealed ? "diary.html" : "diary.html?new=1") + '"></a>') + "</li>" +
+				'<li class="' + (coinDone ? "is-done" : "") + '"><i class="fas fa-qrcode" aria-hidden="true"></i><span></span>' + (coinDone ? "" : '<a href="' + (coinSealed ? "diary.html" : "diary.html?new=1") + '"></a>') + "</li>" +
 				'<li><i class="fas fa-egg" aria-hidden="true"></i><span></span></li>' +
 			"</ul>" +
 			'<div class="tk-foot"><span class="tk-balance"><i class="fas fa-coins" aria-hidden="true"></i><span></span></span>' +

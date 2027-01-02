@@ -215,6 +215,7 @@
 		select.dataset.searchWired = "1";
 		var items = [];
 		Array.prototype.forEach.call(select.options, function(opt) {
+			if (!opt.value) return; // ตัวเลือกว่าง "เลือกหมวดอาหาร" = ยังไม่ได้เลือก ไม่ใช่หมวด
 			var group = opt.parentNode && opt.parentNode.tagName === "OPTGROUP" ? opt.parentNode : null;
 			var value = opt.value;
 			var emoji = (opt.textContent.match(/^\s*(\S+)\s/) || [])[1];
@@ -374,6 +375,95 @@
 		select.addEventListener("change", showSelected); // เผื่อมีโค้ดอื่นตั้งค่า select
 		showSelected();
 	}
+
+	/* --- เวลาเปิด-ปิด: 2 ช่อง <input type="time"> (มือถือเปิดวงล้อเลือกเวลา) → รวมเป็นข้อความใน #shopHours "10:00 – 20:00"
+	   รูปแบบเดียวกับที่ร้านเดิมพิมพ์ไว้ หน้าอื่น/AI อ่านค่าเดิมได้ไม่ต้องแก้ · ปิดหลังเที่ยงคืนได้ (เช่น 18:00 – 02:00) บอกใต้ช่อง
+	   ร้านเดิมที่พิมพ์เวลาแบบอ่านไม่ออก (เช่น "ทุกวัน 10 โมง") = คงข้อความเดิมไว้ บอกให้เห็น แล้วเลือกใหม่ทับได้ --- */
+	var hoursOpen = document.getElementById("shopHoursOpen");
+	var hoursClose = document.getElementById("shopHoursClose");
+	var hoursHidden = document.getElementById("shopHours");
+	var hoursNote = document.getElementById("shopHoursNote");
+	var hoursLegacy = "";
+	function hoursNoteText(text) { hoursNote.textContent = text || ""; hoursNote.hidden = !text; }
+	/* วันหยุดประจำสัปดาห์: ปุ่มเลือกวัน 7 ปุ่ม (จ.–อา.) → ต่อท้ายข้อความเวลา "10:00 – 20:00 · หยุดทุกวันจันทร์, อังคาร"
+	   ข้อความเก็บตามภาษาที่เจ้าของร้านใช้ตอนบันทึก (เหมือนชื่อร้าน/โปรโมชัน) · ตอนโหลดอ่านชื่อวันได้ทั้งไทยและอังกฤษ
+	   หยุดครบ 7 วันไม่ได้ (ร้านต้องเปิดอย่างน้อย 1 วัน) */
+	var DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+	var DAY_NAMES = {
+		th: { mon: "จันทร์", tue: "อังคาร", wed: "พุธ", thu: "พฤหัสบดี", fri: "ศุกร์", sat: "เสาร์", sun: "อาทิตย์" },
+		en: { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" }
+	};
+	var daysOffBox = document.getElementById("shopDaysOff");
+	var daysOff = {};
+	function daysOffText() {
+		var on = DAY_KEYS.filter(function(k) { return daysOff[k]; });
+		if (!on.length) return "";
+		var lang = typeof getLang === "function" && getLang() === "en" ? "en" : "th";
+		return t("shop.daysOffFmt").replace("{days}", on.map(function(k) { return DAY_NAMES[lang][k]; }).join(", "));
+	}
+	function paintDaysOff() {
+		if (!daysOffBox) return;
+		daysOffBox.querySelectorAll("button[data-day]").forEach(function(b) {
+			var on = !!daysOff[b.getAttribute("data-day")];
+			b.classList.toggle("is-on", on);
+			b.setAttribute("aria-pressed", on ? "true" : "false");
+		});
+	}
+	if (daysOffBox) {
+		daysOffBox.innerHTML = DAY_KEYS.map(function(k) {
+			return '<button type="button" class="daysoff-day" data-day="' + k + '" aria-pressed="false" aria-label="' + escapeHtml(t("shop.day." + k)) + '">' + escapeHtml(t("shop.dayShort." + k)) + "</button>";
+		}).join("");
+		daysOffBox.addEventListener("click", function(e) {
+			var b = e.target.closest("button[data-day]");
+			if (!b) return;
+			var k = b.getAttribute("data-day");
+			if (!daysOff[k] && DAY_KEYS.filter(function(d) { return daysOff[d]; }).length >= 6) {
+				hoursNoteText(t("shop.daysOffAll"));
+				return;
+			}
+			daysOff[k] = !daysOff[k];
+			paintDaysOff();
+			syncHours();
+		});
+	}
+	function syncHours() {
+		var o = hoursOpen.value, c = hoursClose.value;
+		[hoursOpen, hoursClose].forEach(function(el) { if (el.value) el.classList.remove("is-invalid"); });
+		if (o && c && o === c) { hoursHidden.value = ""; hoursNoteText(t("shop.hoursSame")); return; }
+		if (o && c) {
+			var off = daysOffText();
+			hoursHidden.value = o + " – " + c + (off ? " · " + off : "");
+			hoursNoteText(c < o ? t("shop.hoursOvernight") : "");
+			return;
+		}
+		hoursHidden.value = o || c ? "" : hoursLegacy; // เลือกไปช่องเดียว = ยังไม่ครบ
+		hoursNoteText(!o && !c && hoursLegacy ? t("shop.hoursLegacy").replace("{text}", hoursLegacy) : "");
+	}
+	function hoursMissingId() { return hoursOpen.value ? "shopHoursClose" : "shopHoursOpen"; }
+	window.chimchimLoadHours = function(text) {
+		var m = String(text || "").match(/(\d{1,2})\s*[:.]\s*(\d{2})[^\d]+?(\d{1,2})\s*[:.]\s*(\d{2})/);
+		var pad = function(h, mm) { h = +h; return h > 23 || +mm > 59 ? "" : (h < 10 ? "0" : "") + h + ":" + mm; };
+		var o = m ? pad(m[1], m[2]) : "", c = m ? pad(m[3], m[4]) : "";
+		// วันหยุดที่บันทึกไว้หลัง " · " (ชื่อวันไทยหรืออังกฤษ)
+		daysOff = {};
+		var rest = m ? String(text).slice(String(text).indexOf(m[0]) + m[0].length) : "";
+		DAY_KEYS.forEach(function(k) {
+			if (rest.indexOf(DAY_NAMES.th[k]) !== -1 || new RegExp("\\b" + DAY_NAMES.en[k] + "\\b", "i").test(rest)) daysOff[k] = true;
+		});
+		paintDaysOff();
+		hoursOpen.value = o && c ? o : "";
+		hoursClose.value = o && c ? c : "";
+		hoursLegacy = o && c ? "" : String(text || "").trim();
+		syncHours();
+	};
+	hoursOpen.addEventListener("input", syncHours);
+	hoursClose.addEventListener("input", syncHours);
+	hoursOpen.addEventListener("change", syncHours);
+	// แตะตรงไหนของช่องก็เปิดตัวเลือกเวลา (Chrome บนคอม/Android เปิดให้เฉพาะตอนแตะไอคอนนาฬิกา — iPhone เปิดวงล้อเองอยู่แล้ว)
+	[hoursOpen, hoursClose].forEach(function(el) {
+		el.addEventListener("click", function() { try { if (el.showPicker) el.showPicker(); } catch (e) {} });
+	});
+	hoursClose.addEventListener("change", syncHours);
 
 	/* --- ช่องตัวเลข (ราคาต่ำ/ราคาสูง) — ไม่มีปุ่มลูกศร (type="text" + inputmode="numeric")
 	   รับแบบยืดหยุ่น (กฎของ Postel): เลขไทย/เลขเต็มความกว้าง แปลงเป็น 0-9 · ฿ บาท จุลภาค ช่องว่าง ตัดทิ้ง · .00 ท้ายตัดทิ้ง
@@ -566,6 +656,7 @@
 		document.getElementById("shopUni").value = myShop.uni;
 		document.getElementById("shopDesc").value = myShop.desc || "";
 		document.getElementById("shopHours").value = myShop.hours || "";
+		if (window.chimchimLoadHours) chimchimLoadHours(myShop.hours || "");
 		document.getElementById("shopPromo").value = myShop.promo || "";
 		document.getElementById("shopSubmitBtn").innerHTML = '<i class="fas fa-floppy-disk"></i><span>' + t("shop.saveChanges") + "</span>";
 	}
@@ -574,9 +665,9 @@
 	refreshShopStatus(myShop);
 
 	if (newShopMode) {
+		// หัวหน้าเขียนว่า "สร้างร้านของฉัน" อยู่แล้ว — ไม่ต้องมีหัวการ์ดชื่อซ้ำอีกชื่อ
 		var newTitleEl = document.getElementById("shopFormTitle");
-		newTitleEl.setAttribute("data-i18n", "shop.createNewShop");
-		newTitleEl.textContent = t("shop.createNewShop");
+		newTitleEl.parentNode.hidden = true;
 		document.getElementById("shopSubmitBtn").innerHTML = '<i class="fas fa-store"></i><span>' + escapeHtml(t("shop.createShopBtn")) + "</span>";
 		// หน้าสร้างร้านมีแค่ฟอร์มนี้แล้ว ไม่ต้องเลื่อนหา (ให้เห็นหัวหน้า "สร้างร้านของฉัน" กับปุ่มย้อนกลับ)
 	}
@@ -602,7 +693,13 @@
 		var CHECKS = {
 			1: function() { return [[!val("shopName"), "shopName", "shop.shopName"], [!val("shopDish"), "shopDish", "shop.featuredDish"], [!val("shopCat"), "shopCatSearch", "shop.category"], [!val("shopImage"), "shopImageUploadBox", "shop.featuredImage"], [!val("shopPriceLow"), "shopPriceLow", "shop.priceLow"], [!val("shopPriceHigh"), "shopPriceHigh", "shop.priceHigh"]]; },
 			2: function() { return [[shopLat === null || shopLng === null, "shopLoc", "shop.mapLabel"], [!val("shopUni"), "shopUni", "shop.nearUni"]]; },
-			3: function() { return [[!val("shopHours"), "shopHours", "shop.hours"]]; }
+			// เวลาเปิด/ปิด: ขาดช่องไหนเตือนช่องนั้น (ขาดทั้งคู่ = เตือนทั้งคู่) · เลือกเวลาเดียวกัน = เตือนช่องปิด
+			3: function() {
+				if (val("shopHours")) return [];
+				var o = val("shopHoursOpen"), c = val("shopHoursClose");
+				if (!o && !c) return [[true, "shopHoursOpen", "shop.hours"], [true, "shopHoursClose", "shop.hours"]];
+				return [[true, o ? "shopHoursClose" : "shopHoursOpen", "shop.hours"]];
+			}
 		};
 		var missingOf = function(n) { return CHECKS[n]().filter(function(f) { return f[0]; }); };
 		var done = function(n) { return missingOf(n).length === 0; };
@@ -642,7 +739,14 @@
 			var el = document.getElementById(id);
 			var key = "shop.fix." + id;
 			if (!el || t(key) === key) return;
-			var anchor = el.closest(".numfield") || el;
+			var anchor = el.closest(".numfield, .hoursrow") || el;
+			// ขาดทั้งเวลาเปิดและปิด = คำแนะนำบรรทัดเดียว "เลือกเวลาเปิดและเวลาปิด" (ไม่ซ้อน 2 บรรทัดสลับลำดับ)
+			var prevHint = anchor.classList.contains("hoursrow") && anchor.nextElementSibling;
+			if (prevHint && prevHint.classList.contains("fixhint")) {
+				prevHint.lastChild.textContent = t("shop.fix.shopHours");
+				el.setAttribute("aria-describedby", prevHint.id);
+				return;
+			}
 			var hint = document.createElement("p");
 			hint.className = "fixhint";
 			hint.id = "fix-" + id;
@@ -674,7 +778,9 @@
 			clearErrors();
 			var missing = missingOf(n);
 			if (missing.length) {
-				errBox.textContent = t("shop.missingField").replace("{field}", missing.map(function(f) { return t(f[2]); }).join(", "));
+				var names = [];
+				missing.forEach(function(f) { var n = t(f[2]); if (names.indexOf(n) === -1) names.push(n); });
+				errBox.textContent = t("shop.missingField").replace("{field}", names.join(", "));
 				errBox.classList.add("show");
 				missing.forEach(function(f) { var el = document.getElementById(f[1]); if (el) el.classList.add("is-invalid"); addFixHint(f[1]); });
 				var first = document.getElementById(missing[0][1]);
@@ -708,8 +814,19 @@
 			});
 		});
 		// กด Enter ในช่องกรอกระหว่างขั้น 1–2 = ถัดไป (ไม่ส่งทั้งฟอร์ม/ไม่ขึ้นแดงทั้งฟอร์ม)
+		// ขั้นสุดท้าย: ตรวจทุกขั้นด้วยกฎเดียวกับปุ่ม "ถัดไป" (ขอบแดง + คำแนะนำใต้ช่องทุกช่องที่ขาด) ขาดขั้นไหนพาไปขั้นนั้น
 		form.addEventListener("submit", function(e) {
-			if (current === LAST) return;
+			if (current === LAST) {
+				for (var k = 1; k <= LAST; k++) {
+					if (done(k)) continue;
+					e.preventDefault();
+					e.stopImmediatePropagation();
+					if (k !== current) show(k, false);
+					checkStep(k);
+					return;
+				}
+				return;
+			}
 			e.preventDefault();
 			e.stopImmediatePropagation();
 			next();
@@ -727,6 +844,12 @@
 			var h = e.target && e.target.id && document.getElementById("fix-" + e.target.id);
 			if (h && String(e.target.value || "").trim()) { h.remove(); e.target.classList.remove("is-invalid"); }
 		});
+		// แก้ครบทุกช่องของขั้นนี้แล้ว = ข้อความ "ยังขาด…" ด้านบนหายเอง (ไม่ค้างทั้งที่แก้แล้ว)
+		function clearBannerIfFixed() {
+			if (errBox.classList.contains("show") && done(current) && !form.querySelector("[aria-invalid='true']")) errBox.classList.remove("show");
+		}
+		form.addEventListener("input", clearBannerIfFixed);
+		form.addEventListener("change", clearBannerIfFixed);
 		form.addEventListener("input", paint);
 		form.addEventListener("change", paint);
 		// รูปเมนูเด่นตั้งค่าช่องซ่อน #shopImage จากโค้ด (ไม่มี input event) — ดูการเปลี่ยนของรูปตัวอย่างแทน
@@ -765,7 +888,7 @@
 			[!img, "shopImageUploadBox", "shop.featuredImage"],
 			[!uni, "shopUni", "shop.nearUni"],
 			[shopLat === null || shopLng === null, "shopLoc", "shop.mapLabel"],
-			[!hours, "shopHours", "shop.hours"]
+			[!hours, hoursMissingId(), "shop.hours"]
 		].filter(function(f) { return f[0]; });
 		document.querySelectorAll("#shopForm .is-invalid").forEach(function(el) { el.classList.remove("is-invalid"); });
 		if (missing.length) {

@@ -6768,3 +6768,138 @@ html:has(.appnav) {
 }
 /* หน้าดูโพสต์: "ยังไม่มีความคิดเห็น…" เดิม #bbb บนพื้นขาว (~1.9:1) อ่านแทบไม่ออก */
 .pvcommentsempty { color: var(--rf-ink-2); }
+
+/* ===== แถบแท็บโปรไฟล์: เส้นใต้แท็บที่เลือกวาดเป็นพื้นหลังของปุ่ม =====
+   เดิมใช้ ::after position:absolute ใน <button> display:inline-flex — บางเบราว์เซอร์ (เห็นใน Chrome และ iPhone)
+   วางเส้นไว้กลางปุ่มและยาวเกินแท็บ กลายเป็นเส้นขีดทับไอคอน · พื้นหลังของปุ่มวางที่ขอบล่างเสมอ ไม่ขึ้นกับกล่องอ้างอิง */
+.proftab::after { content: none; }
+.proftab {
+  background-image: linear-gradient(var(--rf-brand), var(--rf-brand));
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 0 2px;
+  transition: color 0.15s ease, background-size 0.2s ease;
+}
+.proftab.active { background-size: 56% 2px; }
+@media (prefers-reduced-motion: reduce) { .proftab { transition: none; } }
+
+/* หัวการ์ด: ไอคอนกับคำไม่ชิดกัน (เดิม "ⓘข้อมูลร้าน" ติดกัน) */
+.profcardtit { display: flex; align-items: center; gap: 8px; }
+.profcardtit > i { margin: 0 !important; }
+
+/* ===== โปรไฟล์ร้าน (มุมเจ้าของ): สถานะตรวจเป็นแถบสีบนสุดของการ์ดข้อมูลร้าน ===== */
+.shopstatus {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.shopstatus i { margin-top: 2px; flex-shrink: 0; }
+.shopstatus.is-pending { background: #fdf1dc; color: #6e4300; }
+.shopstatus.is-approved { background: #e3f4e8; color: #1d5a32; }
+.shopstatus.is-rejected { background: #fde6e4; color: #8a2119; }
+.shopstatus.is-local { background: var(--rf-fill); color: var(--rf-ink-2); }
+[data-theme="dark"] .shopstatus.is-pending { background: rgba(240, 170, 60, 0.14); color: #f4c985; }
+[data-theme="dark"] .shopstatus.is-approved { background: rgba(80, 190, 120, 0.14); color: #9adcb0; }
+[data-theme="dark"] .shopstatus.is-rejected { background: rgba(230, 90, 80, 0.16); color: #f3aaa3; }
+.shopinfolist { gap: 8px 18px; font-size: 0.86rem; }
+.shopinfolist dt { color: var(--rf-ink-2); font-weight: 400; }
+.shopinfolist dd { margin: 0; color: var(--rf-ink); font-weight: 600; }
+
+/* ===== ฟอร์มร้าน: เวลาเปิด-ปิดแบบกดเลือก 2 ช่อง ===== */
+.hoursrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+.hoursfield { display: grid; gap: 4px; margin: 0; }
+.hoursfield > span { font-size: 0.78rem; font-weight: 600; color: var(--rf-ink-2); }
+.hoursfield .fctrl { min-height: 48px; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; }
+.hoursdash { padding-bottom: 12px; color: var(--rf-ink-2); font-weight: 700; }
+.hoursnote { margin: 6px 0 0; font-size: 0.8rem; color: var(--rf-ink-2); }
+/* กล่อง "เพิ่มโพสต์ใหม่": ไอคอน fa-lg ทับคำ + สี #bbb จางจนอ่านยาก → เว้นระยะ ใช้สีรองของระบบ */
+.addpostbox { gap: 10px; padding: 18px 16px; border-color: var(--rf-line); color: var(--rf-ink-2); font-size: 0.84rem; font-weight: 600; }
+.addpostbox > i { line-height: 1; }
+.addpostbox:hover { border-color: var(--rf-brand); color: var(--rf-brand); }
+/* ธีมมืด: ตัวเลือกเวลาของเบราว์เซอร์ (ไอคอนนาฬิกา/วงล้อ) ใช้โทนมืดตาม ไม่เป็นไอคอนดำบนพื้นมืด */
+[data-theme="dark"] .hoursfield .fctrl { color-scheme: dark; }
+
+/* ===== โปรไฟล์ร้าน (มุมเจ้าของ) รอบ 2: แถบสถานะใต้ชื่อร้าน + ขั้นต่อไปตามสถานะ ===== */
+.shopstatus-lead { margin: 12px 0 0; }
+.shopstatus-body { display: grid; gap: 2px; min-width: 0; }
+.shopstatus-body b { font-size: 0.9rem; font-weight: 700; }
+.shopstatus-body > span { font-weight: 500; }
+.shopstatus-act {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease-out;
+}
+.shopstatus-act:hover { background: #fff; color: inherit; }
+.shopstatus-act:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+[data-theme="dark"] .shopstatus-act { background: rgba(255, 255, 255, 0.06); }
+[data-theme="dark"] .shopstatus-act:hover { background: rgba(255, 255, 255, 0.12); }
+.prof-shopmode #shopBtnRow { margin-top: 12px; }
+/* ป้ายหมวดในโหมดร้านเป็นข้อความ ไม่ใช่ปุ่ม · ปุ่มผู้ติดตามที่ปิดไว้ไม่ทำท่าเหมือนกดได้ */
+.profrole.is-static { cursor: default; }
+.igstatbtn:disabled { cursor: default; opacity: 1; }
+.igstatbtn:disabled:hover { background: none; }
+/* "เพิ่มโพสต์ใหม่" เป็นปุ่มจริงแล้ว (กดด้วยคีย์บอร์ดได้) — ล้างหน้าตาปุ่มของเบราว์เซอร์ */
+button.addpostbox { width: 100%; background: transparent; font-family: inherit; }
+button.addpostbox:focus-visible { outline: 2px solid var(--rf-brand); outline-offset: 2px; }
+
+/* ===== คิวอาร์หน้าร้าน ===== */
+.shopqr { margin: 0 0 12px; }
+.shopqr canvas {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--rf-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.shopqr-note { margin: 0; font-size: 0.84rem; line-height: 1.55; color: var(--rf-ink-2); text-align: center; text-wrap: pretty; }
+#shopQrDialog .jsheet-foot .jbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+#shopQrDialog .jbtn:disabled { opacity: 0.5; cursor: progress; }
+
+/* ===== ฟอร์มร้าน: วันหยุดประจำ (แตะเลือกได้หลายวัน) ===== */
+.daysoff { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.daysoff-day {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--rf-line);
+  border-radius: 12px;
+  background: var(--rf-surface);
+  color: var(--rf-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, border-color 0.18s ease-out;
+}
+.daysoff-day:hover { border-color: var(--rf-brand); }
+.daysoff-day.is-on { background: var(--rf-brand); border-color: var(--rf-brand); color: #fff; }
+.daysoff-day:focus-visible { outline: 2px solid var(--rf-brand); outline-offset: 2px; }
+/* กล่อง "ยังขาด…" อ่านออก: สีแดงเข้มขึ้นบนพื้นชมพูอ่อน (เดิม 3.2:1) · ธีมมืดใช้ชมพูสว่าง */
+.aperr { color: #a8243a; font-weight: 600; }
+[data-theme="dark"] .aperr { color: #ffa7b3; background: rgba(229, 87, 107, 0.14); }

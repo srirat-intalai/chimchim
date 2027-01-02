@@ -212,7 +212,7 @@
                <span id="postingAsLabel"></span>
                <i class="fas fa-chevron-down"></i>
             </button>
-            <div class="addpostbox" id="addPostToggle"><i class="fas fa-plus fa-lg"></i><span data-i18n="profile.addPost">เพิ่มโพสต์ใหม่</span></div>
+            <button type="button" class="addpostbox" id="addPostToggle" aria-expanded="false" aria-controls="postForm"><i class="fas fa-plus fa-lg" aria-hidden="true"></i><span data-i18n="profile.addPost">เพิ่มโพสต์ใหม่</span></button>
             <form id="postForm" class="apform" style="display:none;margin-bottom:14px;">
                <div class="aperr" id="postErr"></div>
                <label class="flbl postimghead"><span data-i18n="profile.pickPhotos">เลือกรูป</span><span class="postimgcount" id="postImgCount" hidden></span></label>
@@ -338,6 +338,27 @@
                <button type="submit" class="jbtn jbtn-primary" id="dpSave" data-i18n="diary.save">บันทึก</button>
             </div>
          </form>
+      </dialog>
+
+      <!-- คิวอาร์หน้าร้าน (เจ้าของร้านที่ผ่านการตรวจแล้ว) — ลิงก์รูปแบบเดียวกับที่ตัวสแกนในไดอารี่อ่าน (chimchim-qrscan.js) -->
+      <dialog class="jsheet" id="shopQrDialog" aria-labelledby="sqTitle">
+         <div class="jform">
+            <div class="jsheet-head">
+               <h2 id="sqTitle" data-i18n="profile.qrTitle">คิวอาร์หน้าร้าน</h2>
+               <button type="button" class="jicon" data-close data-i18n-aria="common.close" aria-label="ปิด"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="jsheet-body">
+               <figure class="shopqr">
+                  <canvas id="sqCanvas" width="1200" height="1400" role="img"></canvas>
+               </figure>
+               <p class="shopqr-note" data-i18n="profile.qrNote">พิมพ์ติดไว้ที่ร้าน ลูกค้าที่สแกนในแอป ChimChim บันทึกไดอารี่และรับเหรียญลุ้น Token ได้วันละครั้ง ถ้าสแกนด้วยกล้องมือถือปกติจะเปิดหน้าร้าน</p>
+               <p class="jerr jerr-form" id="sqErr" role="alert" hidden></p>
+            </div>
+            <div class="jsheet-foot">
+               <button type="button" class="jbtn jbtn-quiet" id="sqShare"><i class="fas fa-share-nodes" aria-hidden="true"></i><span data-i18n="profile.qrShare">แชร์ลิงก์ร้าน</span></button>
+               <button type="button" class="jbtn jbtn-primary" id="sqDownload"><i class="fas fa-download" aria-hidden="true"></i><span data-i18n="profile.qrDownload">ดาวน์โหลดรูป</span></button>
+            </div>
+         </div>
       </dialog>
 
       <div id="appToast"></div>

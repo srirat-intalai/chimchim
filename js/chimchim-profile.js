@@ -353,7 +353,7 @@ function renderShopProfile(shop) {
 	var key = String(shop.numId);
 	document.getElementById("profContent").hidden = false;
 	document.body.classList.add("prof-shopmode");
-	["profEmail", "profLevelCard", "dnaCardBtn", "selfBtnRow", "ptabLikes", "ptabReviews", "ptabSaves", "igFollowingBtn", "profDiaryCard", "profDiaryExtras", "profCover", "profQuick", "profEggRow"].forEach(function(id) {
+	["profEmail", "profLevelCard", "dnaCardBtn", "selfBtnRow", "ptabLikes", "ptabReviews", "ptabSaves", "igFollowingBtn", "profDiaryCard", "profDiaryExtras", "profCover", "profQuick", "profEggRow", "createShopCard"].forEach(function(id) {
 		var el = document.getElementById(id);
 		if (el) el.hidden = true;
 	});
@@ -368,7 +368,18 @@ function renderShopProfile(shop) {
 		avatarEl.textContent = (shop.name || "?").charAt(0).toUpperCase();
 	}
 	document.getElementById("profName").textContent = shop.name;
-	document.getElementById("profRole").innerHTML = '<i class="fas fa-store"></i> ' + escapeHtml(t("profile.shopRole") + (shop.cat ? " · " + catLabel(shop.cat) : ""));
+	// หัวข้อหลักของหน้า (ซ่อนจากตา) = ชื่อร้าน ให้โปรแกรมอ่านหน้าจอรู้ว่าเป็นโปรไฟล์ร้านไหน
+	var pageH1 = document.querySelector("#profContent > h1");
+	if (pageH1) { pageH1.removeAttribute("data-i18n"); pageH1.textContent = shop.name; }
+	// ป้าย "ร้านค้า · หมวด" ในโหมดร้านเป็นข้อความเฉย ๆ (โหมดส่วนตัวเป็นปุ่มเปิดเลเวล) — ไม่ให้เป็นปุ่มที่กดแล้วไม่มีอะไร
+	var roleBtn = document.getElementById("profRole");
+	if (roleBtn && roleBtn.tagName === "BUTTON") {
+		var roleSpan = document.createElement("span");
+		roleSpan.className = roleBtn.className + " is-static";
+		roleSpan.id = "profRole";
+		roleBtn.replaceWith(roleSpan);
+	}
+	document.getElementById("profRole").innerHTML = '<i class="fas fa-store" aria-hidden="true"></i> ' + escapeHtml(t("profile.shopRole") + (shop.cat ? " · " + catLabel(shop.cat) : ""));
 	var bioEl = document.getElementById("profBio");
 	bioEl.textContent = shop.desc || "";
 	bioEl.hidden = !shop.desc;
@@ -376,16 +387,52 @@ function renderShopProfile(shop) {
 
 	// ข้อมูลร้านที่มีอยู่จริงเท่านั้น (ช่องไหนว่างไม่แสดง ไม่เติมค่าสมมติ)
 	// สถานะตรวจสอบโชว์ให้เจ้าของเห็นก่อนเสมอ — บอกว่าร้านเข้าระบบแนะนำหรือยัง และถ้าไม่ผ่านต้องแก้อะไร
-	var reviewText = t("shop.review_" + (shop.reviewStatus || "pending"));
-	if (shop.reviewStatus === "rejected" && shop.reviewNote) reviewText += " — " + shop.reviewNote;
+	// สถานะเป็นแถบสีบนสุดของการ์ด (เรื่องแรกที่เจ้าของร้านใหม่อยากรู้) — ไม่ปนเป็นแถวข้อมูล
+	// หมวดไม่ซ้ำในรายการ (อยู่ในป้าย "ร้านค้า · หมวด" ใต้ชื่อแล้ว)
+	// แถบสถานะอยู่ใต้ชื่อร้าน (เรื่องแรกที่เจ้าของร้านใหม่อยากรู้) และบอกขั้นต่อไปตามสถานะ:
+	// รอตรวจ = ระหว่างนี้ทำอะไรได้ · ไม่ผ่าน = เหตุผลจากทีม + ปุ่มแก้เลย · ผ่านแล้ว = ปุ่มคิวอาร์หน้าร้าน
+	var status = shop.reviewStatus || "pending";
+	if (["pending", "approved", "rejected", "local"].indexOf(status) === -1) status = "pending";
+	var statusEl = document.getElementById("shopStatusBanner");
+	if (!statusEl) {
+		statusEl = document.createElement("div");
+		statusEl.id = "shopStatusBanner";
+		statusEl.setAttribute("role", "status");
+		document.getElementById("shopBtnRow").insertAdjacentElement("beforebegin", statusEl);
+	}
+	var statusIcon = { pending: "fa-clock", approved: "fa-circle-check", rejected: "fa-triangle-exclamation", local: "fa-mobile-screen" }[status];
+	statusEl.className = "shopstatus shopstatus-lead is-" + status;
+	statusEl.innerHTML = '<i class="fas ' + statusIcon + '" aria-hidden="true"></i><div class="shopstatus-body"><b></b><span></span></div>';
+	statusEl.querySelector("b").textContent = t("profile.status_" + status);
+	var statusText = status === "rejected" && shop.reviewNote
+		? t("profile.statusRejectedNote").replace("{note}", shop.reviewNote)
+		: t("shop.review_" + status);
+	statusEl.querySelector("span").textContent = statusText;
+	var action = null;
+	if (status === "rejected") {
+		action = document.createElement("a");
+		action.href = "settings.html?editShop=1";
+		action.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i><span></span>';
+		action.lastChild.textContent = t("profile.statusFixNow");
+	} else if (status === "approved") {
+		action = document.createElement("button");
+		action.type = "button";
+		action.setAttribute("aria-haspopup", "dialog");
+		action.innerHTML = '<i class="fas fa-qrcode" aria-hidden="true"></i><span></span>';
+		action.lastChild.textContent = t("profile.qrOpen");
+		action.addEventListener("click", function() { openShopQr(shop); });
+	}
+	if (action) {
+		action.className = "shopstatus-act";
+		statusEl.querySelector(".shopstatus-body").appendChild(action);
+	}
+	var fmtBaht = function(n) { return "฿" + Number(n || 0).toLocaleString("en-US"); };
 	var info = [
-		[t("shop.reviewStatusLabel"), reviewText],
 		[t("shop.featuredDish"), shop.dish],
-		[t("shop.category"), shop.cat ? catLabel(shop.cat) : ""],
-		[t("profile.shopPrice"), (shop.priceLow || shop.priceHigh) ? "฿" + (shop.priceLow || 0) + " – ฿" + (shop.priceHigh || 0) : ""],
+		[t("profile.shopPrice"), (shop.priceLow || shop.priceHigh) ? fmtBaht(shop.priceLow) + " – " + fmtBaht(shop.priceHigh) : ""],
 		[t("shop.hours"), shop.hours],
 		[t("shop.promo"), shop.promo],
-		[t("shop.nearUni"), shop.uni]
+		[t("profile.shopUni"), shop.uni]
 	].filter(function(r) { return r[1]; });
 	var dl = document.getElementById("shopInfoList");
 	dl.innerHTML = "";
@@ -397,11 +444,12 @@ function renderShopProfile(shop) {
 		dl.appendChild(dt);
 		dl.appendChild(dd);
 	});
-	document.getElementById("shopInfoCard").hidden = info.length === 0;
+	document.getElementById("shopInfoCard").hidden = false; // มีแถบสถานะเสมอ
 
 	// ผู้ติดตามร้าน = คนที่กดติดตามร้านนี้ (นับจริงจาก Supabase) — ปุ่มไม่เปิดรายชื่อ (รายชื่อมีเฉพาะโปรไฟล์บุคคล)
 	var followersBtn = document.getElementById("igFollowersBtn");
 	followersBtn.disabled = true;
+	followersBtn.removeAttribute("aria-haspopup");
 	if (typeof sbCountRows === "function") {
 		sbCountRows("follows", { target_type: "shop", target_id: key }).then(function(n) {
 			if (n === null || profPage.key !== key) return;
@@ -412,6 +460,16 @@ function renderShopProfile(shop) {
 	var postsTitle = document.querySelector("#profPostsCard .profcardtit span");
 	postsTitle.setAttribute("data-i18n", "profile.shopPosts");
 	postsTitle.textContent = t("profile.shopPosts");
+	// คำในแถบแท็บ/ช่องแคปชั่นเป็นของร้าน ไม่ใช่ "กิจกรรมของฉัน"/"มื้อนี้" แบบโปรไฟล์ส่วนตัว
+	var tabsBar = document.getElementById("profTabs");
+	tabsBar.setAttribute("data-i18n-aria", "profile.shopTabsLabel");
+	tabsBar.setAttribute("aria-label", t("profile.shopTabsLabel"));
+	var postsTab = document.getElementById("ptabPosts");
+	postsTab.setAttribute("data-i18n-title", "profile.shopPosts");
+	postsTab.title = t("profile.shopPosts");
+	var captionEl = document.getElementById("postCaption");
+	captionEl.setAttribute("data-i18n-ph", "profile.shopCaptionPlaceholder");
+	captionEl.placeholder = t("profile.shopCaptionPlaceholder");
 	// รูปมุมขวาบน = โปรไฟล์ที่ใช้งานอยู่ (แคชรายชื่อร้านเพิ่งได้จากการตรวจสิทธิ์ตอนเปิดหน้า)
 	if (typeof refreshAuthUI === "function") refreshAuthUI();
 
@@ -421,6 +479,109 @@ function renderShopProfile(shop) {
 		syncPostsWithSupabase(function() { if (profPage.key === key) renderMyPosts(); });
 	}
 	setupShopTabs(shop);
+}
+/* --- คิวอาร์หน้าร้าน: ลิงก์ https://srirat-intalai.github.io/chimchim/restaurant.html?id=<id>&qr=1
+   (รูปแบบที่ตกลงไว้ใน chimchim-qrscan.js — สแกนในแอป = บันทึกไดอารี่ร้านนี้ · กล้องมือถือปกติ = เปิดหน้าร้าน)
+   วาดลงแคนวาส: คิวอาร์ + ชื่อร้าน + ChimChim แล้วดาวน์โหลดเป็น PNG ไปพิมพ์ติดร้าน · ไลบรารีโหลดเฉพาะตอนเปิด --- */
+var CHIMCHIM_SITE = "https://srirat-intalai.github.io/chimchim/";
+function shopPageUrl(shop, forQr) {
+	return CHIMCHIM_SITE + "restaurant.html?id=" + encodeURIComponent(shop.numId) + (forQr ? "&qr=1" : "");
+}
+function loadQrLib() {
+	if (window.qrcode) return Promise.resolve(window.qrcode);
+	if (loadQrLib.p) return loadQrLib.p;
+	loadQrLib.p = new Promise(function(res, rej) {
+		var s = document.createElement("script");
+		s.src = "js/vendor/qrcode-generator.js";
+		s.onload = function() { window.qrcode ? res(window.qrcode) : rej(new Error("qr")); };
+		s.onerror = function() { loadQrLib.p = null; rej(new Error("qr")); };
+		document.head.appendChild(s);
+	});
+	return loadQrLib.p;
+}
+function drawShopQr(canvas, shop, qrcodeLib) {
+	var qr = qrcodeLib(0, "M");
+	qr.addData(shopPageUrl(shop, true));
+	qr.make();
+	var n = qr.getModuleCount();
+	var W = canvas.width, H = canvas.height, k = W / 600; // วาดที่ 1200px ให้พิมพ์แล้วคม (ขนาดอ้างอิง 600)
+	var quiet = 4, cell = Math.floor((W - 80 * k) / (n + quiet * 2));
+	var size = cell * (n + quiet * 2);
+	var top = 40 * k;
+	var x0 = Math.round((W - size) / 2) + quiet * cell, y0 = top + quiet * cell;
+	var ctx = canvas.getContext("2d");
+	ctx.fillStyle = "#ffffff";
+	ctx.fillRect(0, 0, W, H);
+	ctx.fillStyle = "#1f1830";
+	for (var r = 0; r < n; r++) {
+		for (var c = 0; c < n; c++) {
+			if (qr.isDark(r, c)) ctx.fillRect(x0 + c * cell, y0 + r * cell, cell, cell);
+		}
+	}
+	// ชื่อร้าน (ย่อขนาดให้พอดีความกว้าง ยาวมากตัดท้าย) + บรรทัดบอกว่าสแกนด้วยอะไร
+	var family = getComputedStyle(document.body).fontFamily || "sans-serif";
+	var maxW = W - 60 * k;
+	var name = String(shop.name || "");
+	var fs = 44 * k;
+	ctx.textAlign = "center";
+	ctx.textBaseline = "top";
+	ctx.font = "700 " + fs + "px " + family;
+	while (fs > 26 * k && ctx.measureText(name).width > maxW) { fs -= 2 * k; ctx.font = "700 " + fs + "px " + family; }
+	while (name.length > 1 && ctx.measureText(name).width > maxW) name = name.slice(0, -2) + "…";
+	var nameTop = top + size + 10 * k;
+	ctx.fillText(name, W / 2, nameTop);
+	ctx.fillStyle = "#6842b5";
+	ctx.font = "600 " + (26 * k) + "px " + family;
+	ctx.fillText(t("profile.qrCaption"), W / 2, nameTop + fs + 18 * k);
+	canvas.setAttribute("aria-label", t("profile.qrAlt").replace("{name}", shop.name || ""));
+}
+function openShopQr(shop) {
+	var dlg = document.getElementById("shopQrDialog");
+	if (!dlg) return;
+	var canvas = document.getElementById("sqCanvas");
+	var err = document.getElementById("sqErr");
+	var dl = document.getElementById("sqDownload");
+	err.hidden = true;
+	dl.disabled = true;
+	if (!dlg.dataset.wired) {
+		dlg.dataset.wired = "1";
+		dlg.querySelectorAll("[data-close]").forEach(function(b) { b.addEventListener("click", function() { dlg.close(); }); });
+		dlg.addEventListener("click", function(e) { if (e.target === dlg) dlg.close(); });
+		dl.addEventListener("click", function() {
+			var s = dlg._shop;
+			canvas.toBlob(function(blob) {
+				if (!blob) return;
+				var a = document.createElement("a");
+				a.href = URL.createObjectURL(blob);
+				a.download = "chimchim-qr-" + s.numId + ".png";
+				document.body.appendChild(a);
+				a.click();
+				setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+			}, "image/png");
+		});
+		document.getElementById("sqShare").addEventListener("click", function() {
+			var s = dlg._shop;
+			var url = shopPageUrl(s, false);
+			if (navigator.share) {
+				navigator.share({ title: s.name, url: url }).catch(function() {});
+			} else if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(url).then(function() {
+					if (typeof showToast === "function") showToast(t("profile.qrLinkCopied"));
+				}, function() { if (typeof showToast === "function") showToast(url); });
+			} else if (typeof showToast === "function") {
+				showToast(url);
+			}
+		});
+	}
+	dlg._shop = shop;
+	if (!dlg.open) dlg.showModal();
+	loadQrLib().then(function(lib) {
+		drawShopQr(canvas, shop, lib);
+		dl.disabled = false;
+	}, function() {
+		err.textContent = t("profile.qrFailed");
+		err.hidden = false;
+	});
 }
 function renderShopReviews(shop) {
 	var reviews = getReviews(shop.numId);
@@ -748,6 +909,7 @@ function initMyPosts() {
 		} else {
 			form.style.display = "none";
 		}
+		toggle.setAttribute("aria-expanded", form.style.display === "none" ? "false" : "true");
 	});
 
 	// เปิดฟอร์มเดิมมาแก้ไข พรีฟิลรูป+แคปชั่นของโพสต์นั้น สลับปุ่มเป็นโหมดแก้ไข

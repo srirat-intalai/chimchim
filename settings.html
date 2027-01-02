@@ -114,14 +114,15 @@
                <li><button type="button" data-step="3"><span class="ss-dot"><span class="ss-num">3</span><i class="fas fa-check" aria-hidden="true"></i></span><span class="ss-lbl" data-i18n="shop.stepHoursShort">เวลาเปิด</span></button></li>
             </ol>
             <form id="shopForm" class="apform" novalidate>
-               <div class="aperr" id="shopErr"></div>
-               <h2 class="shopsec" id="shopSec1"><span class="shopsec-n" aria-hidden="true">1</span><span data-i18n="shop.stepInfo">ข้อมูลร้าน</span></h2>
+               <div class="aperr" id="shopErr" role="alert"></div>
+               <h2 class="shopsec" id="shopSec1"><span data-i18n="shop.stepInfo">ข้อมูลร้าน</span></h2>
                <label class="flbl req" for="shopName" data-i18n="shop.shopName">Shop name</label>
                <input class="fctrl" type="text" id="shopName" placeholder="เช่น ร้านป้าหน่อย ข้าวมันไก่" data-i18n-ph="shop.shopNamePlaceholder" required/>
                <label class="flbl req" for="shopDish" data-i18n="shop.featuredDish">Featured dish</label>
                <input class="fctrl" type="text" id="shopDish" placeholder="เช่น ข้าวมันไก่ทอด" data-i18n-ph="shop.dishPlaceholder" required/>
                <label class="flbl req" for="shopCat" data-i18n="shop.category">Food category</label>
                <select class="fctrl" id="shopCat" required>
+                  <option value="" data-i18n="shop.catPick">เลือกหมวดอาหาร</option>
                   <optgroup label="🍽️ ทั่วไป" data-group-key="optgroup.everyday">
                      <option value="อาหารตามสั่ง">🍳 อาหารตามสั่ง</option>
                      <option value="ข้าวแกง">🍛 ข้าวแกง</option>
@@ -178,7 +179,7 @@
                <div class="numfield"><input class="fctrl" type="text" inputmode="numeric" autocomplete="off" maxlength="9" id="shopPriceLow" aria-describedby="shopPriceLowErr" required/><p class="numerr" id="shopPriceLowErr" aria-live="polite"></p></div>
                <label class="flbl req" for="shopPriceHigh" data-i18n="shop.priceHigh">Price high (฿)</label>
                <div class="numfield"><input class="fctrl" type="text" inputmode="numeric" autocomplete="off" maxlength="9" id="shopPriceHigh" aria-describedby="shopPriceHighErr" required/><p class="numerr" id="shopPriceHighErr" aria-live="polite"></p></div>
-               <h2 class="shopsec" id="shopSec2"><span class="shopsec-n" aria-hidden="true">2</span><span data-i18n="shop.stepPlace">ที่ตั้งร้าน</span></h2>
+               <h2 class="shopsec" id="shopSec2"><span data-i18n="shop.stepPlace">ที่ตั้งร้าน</span></h2>
                <!-- ตำแหน่งร้านจริง (บังคับ) — ใช้ตำแหน่งปัจจุบันตอนอยู่ที่ร้าน หรือวางลิงก์ Google Maps ของร้าน -->
                <span class="flbl req" id="shopLocLbl" data-i18n="shop.mapLabel">ตำแหน่งร้าน</span>
                <div class="shoploc" id="shopLoc" role="group" aria-labelledby="shopLocLbl" aria-describedby="shopLocationHint">
@@ -195,11 +196,21 @@
                <label class="flbl req" for="shopUni" data-i18n="shop.nearUni">Near which university</label>
                <select class="fctrl" id="shopUni" required></select>
                <p class="rowsub shopuni-auto" id="shopUniAuto" role="status" hidden></p>
-               <h2 class="shopsec" id="shopSec3"><span class="shopsec-n" aria-hidden="true">3</span><span data-i18n="shop.stepHours">เวลาเปิดและรายละเอียด</span></h2>
+               <h2 class="shopsec" id="shopSec3"><span data-i18n="shop.stepHours">เวลาเปิดและรายละเอียด</span></h2>
                <label class="flbl" for="shopDesc" data-i18n="shop.shortDesc">Short pitch</label>
                <textarea class="fctrl" id="shopDesc" rows="2" placeholder="บอกจุดเด่นร้านคุณสั้น ๆ" data-i18n-ph="shop.bioPlaceholder"></textarea>
-               <label class="flbl req" for="shopHours" data-i18n="shop.hours">Opening hours</label>
-               <input class="fctrl" type="text" id="shopHours" placeholder="เช่น 10:00 – 20:00 น." data-i18n-ph="shop.hoursPlaceholder"/>
+               <!-- เวลาเปิด-ปิด: กดเลือก 2 ช่อง (ตัวเลือกเวลาของเครื่อง) ไม่ต้องพิมพ์ — ค่าที่บันทึกยังเป็นข้อความ "10:00 – 20:00" ใน #shopHours เหมือนเดิม -->
+               <p class="flbl req" id="shopHoursLbl" data-i18n="shop.hours">เวลาเปิด-ปิด</p>
+               <div class="hoursrow" role="group" aria-labelledby="shopHoursLbl">
+                  <label class="hoursfield"><span data-i18n="shop.hoursOpen">เปิด</span><input class="fctrl" type="time" id="shopHoursOpen" step="900"/></label>
+                  <span class="hoursdash" aria-hidden="true">–</span>
+                  <label class="hoursfield"><span data-i18n="shop.hoursClose">ปิด</span><input class="fctrl" type="time" id="shopHoursClose" step="900"/></label>
+               </div>
+               <p class="hoursnote" id="shopHoursNote" role="status" hidden></p>
+               <!-- วันหยุดประจำสัปดาห์ (ไม่บังคับ) — แตะเลือกได้หลายวัน เก็บต่อท้ายข้อความเวลา "10:00 – 20:00 · หยุดทุกวันจันทร์" -->
+               <p class="flbl" id="shopDaysOffLbl" data-i18n="shop.daysOff">วันหยุดประจำ (ไม่บังคับ)</p>
+               <div class="daysoff" id="shopDaysOff" role="group" aria-labelledby="shopDaysOffLbl"></div>
+               <input type="hidden" id="shopHours"/>
                <label class="flbl" for="shopPromo" data-i18n="shop.promo">Special promotion (optional)</label>
                <input class="fctrl" type="text" id="shopPromo" placeholder="เช่น ลด 10% เมื่อสั่งผ่านแอป" data-i18n-ph="shop.promoPlaceholder"/>
                <!-- ปุ่มเดินขั้น: ย้อนกลับ · ถัดไป (ขั้น 1–2) / ปุ่มบันทึกร้าน (ขั้นสุดท้าย) -->
